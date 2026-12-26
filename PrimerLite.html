@@ -7,14 +7,15 @@
 <style>
   :root {
     --bg: #ffffff;
+    --bg-canvas: #f4f6f9;
     --bg-sub: #f6f8fa;
     --bg-code: #f6f8fa;
-    --border: #d0d7de;
+    --border: #d8dee4;
     --text: #1f2328;
-    --text-muted: #57606a;
+    --text-muted: #59636e;
     --primary: #0969da;
     --primary-hover: #0550ae;
-    --primary-soft: #ddf4ff;
+    --primary-soft: #e7f3ff;
     --violet: #8250df;
     --red: #cf222e;
     --red-soft: #ffebe9;
@@ -22,8 +23,8 @@
     --green-soft: #dafbe1;
     --orange: #bc4c00;
     --orange-soft: #fff8c5;
-    --radius: 8px;
-    --shadow: 0 1px 2px rgba(31, 35, 40, 0.06);
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(31, 35, 40, 0.05), 0 1px 2px rgba(31, 35, 40, 0.03);
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Noto Sans SC", "Noto Sans KR", Roboto, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   }
@@ -33,112 +34,208 @@
     margin: 0;
     font-family: var(--font-sans);
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.55;
     color: var(--text);
-    background: var(--bg);
+    background: var(--bg-canvas);
   }
 
   /* Layout */
   .app-shell {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 276px minmax(0, 1fr);
     min-height: 100vh;
   }
-  @media (max-width: 960px) {
-    .app-shell { grid-template-columns: 1fr; }
-    .sidebar { border-right: none !important; border-bottom: 1px solid var(--border); }
-  }
-
   .sidebar {
-    background: var(--bg-sub);
+    background: var(--bg);
     border-right: 1px solid var(--border);
-    padding: 18px 16px;
+    padding: 16px 14px 20px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
     overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
   .main {
-    padding: 20px 28px 48px;
-    max-width: 1240px;
+    padding: 0 28px 56px;
+    max-width: 1180px;
     width: 100%;
     margin: 0 auto;
   }
-
-  /* Header */
-  .top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 16px;
+  @media (max-width: 960px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-list {
+      display: flex !important;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .nav-list .nav-group-label { width: 100%; margin-top: 4px; }
+    .nav-list button { width: auto !important; }
+    .main { padding: 0 14px 40px; }
   }
-  .brand h1 {
-    margin: 0;
-    font-size: 24px;
+
+  /* Sidebar brand & categorized navigation */
+  .side-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .side-brand-title {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .nav-group-label {
+    font-size: 10.5px;
     font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding: 8px 10px 3px;
+  }
+  .nav-group-label:first-child { padding-top: 0; }
+  .nav-list button {
+    width: 100%;
     display: flex;
     align-items: center;
     gap: 8px;
+    text-align: left;
+    line-height: 1.3;
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s, border-color 0.14s;
+  }
+  .nav-list button:hover {
+    background: var(--bg-sub);
+  }
+  .nav-list button.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: #b6d8ff;
+    font-weight: 700;
+  }
+  .nav-icon {
+    font-size: 15px;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  /* Sticky main workspace header */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(244, 246, 249, 0.92);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .top-bar-left h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 750;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.01em;
+  }
+  .top-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
   .brand-badge {
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--primary);
     background: var(--primary-soft);
-    border: 1px solid #b6e3ff;
+    border: 1px solid #b6d8ff;
     border-radius: 999px;
     padding: 2px 8px;
   }
   .subtitle {
-    margin: 4px 0 0;
+    margin: 2px 0 0;
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .lang-switcher {
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: var(--bg-sub);
+    gap: 5px;
+    background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 4px 10px;
+    border-radius: 7px;
+    padding: 5px 10px;
+    box-shadow: var(--shadow);
   }
   .lang-switcher label {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-muted);
-    font-weight: 500;
   }
   .lang-switcher select {
     border: none;
     background: transparent;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--text);
     cursor: pointer;
     outline: none;
   }
 
-  /* Sidebar controls */
-  .side-title {
-    font-size: 15px;
+  /* Sidebar settings panels */
+  .side-box {
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 12px;
+  }
+  .side-box h3 {
+    font-size: 11px;
     font-weight: 700;
-    margin: 0 0 14px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .side-section {
-    margin-bottom: 16px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--border);
-  }
-  .side-section:last-child { border-bottom: none; }
-  .side-section h3 {
-    font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     color: var(--text-muted);
     margin: 0 0 10px;
+  }
+  .side-footer {
+    margin-top: auto;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
   }
 
   .field { margin-bottom: 10px; }
@@ -308,6 +405,11 @@
     padding: 16px;
     margin-bottom: 14px;
     box-shadow: var(--shadow);
+  }
+  .card-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 14px 0;
   }
   .kpi-grid {
     display: grid;
@@ -538,11 +640,32 @@
 </head>
 <body>
 <div class="app-shell">
-  <!-- Sidebar -->
+  <!-- Left Sidebar: Brand, Categorized Navigation & Global Settings -->
   <aside class="sidebar">
-    <div class="side-title">🧬 <span data-i18n="sidebarTitle">設計パラメータ</span></div>
+    <div class="side-brand">
+      <div class="side-brand-title"><span>🧬</span><span>PrimerLite</span></div>
+      <span class="brand-badge">v1.0</span>
+    </div>
 
-    <div class="side-section">
+    <!-- Categorized Workflow Navigation (keeps id="modeSeg" for seamless JS wiring) -->
+    <nav class="nav-list" id="modeSeg" aria-label="Workflow navigation">
+      <div class="nav-group-label" data-i18n="navGroupSanger">Sanger シーケンス</div>
+      <button type="button" data-val="single" class="active"><span class="nav-icon">🧬</span><span data-i18n="modeSingle">単一ターゲット設計</span></button>
+      <button type="button" data-val="batch"><span class="nav-icon">📋</span><span data-i18n="modeBatch">一括バッチ設計</span></button>
+      <button type="button" data-val="raw"><span class="nav-icon">📄</span><span data-i18n="modeRaw">DNA / FASTA (オフライン)</span></button>
+
+      <div class="nav-group-label" data-i18n="navGroupSpecial">専門アッセイ設計</div>
+      <button type="button" data-val="meth"><span class="nav-icon">🧪</span><span data-i18n="modeMeth">メチル化 (BSP / MSP / MS-HRM)</span></button>
+      <button type="button" data-val="hrm"><span class="nav-icon">🔥</span><span data-i18n="modeHrm">HRM 変異解析</span></button>
+      <button type="button" data-val="probe"><span class="nav-icon">🎯</span><span data-i18n="modeProbe">プローブ / dPCR</span></button>
+
+      <div class="nav-group-label" data-i18n="navGroupVerify">既存オリゴ検証</div>
+      <button type="button" data-val="insilico"><span class="nav-icon">🔬</span><span data-i18n="modeInsilico">インシリコPCR / 検証</span></button>
+    </nav>
+
+    <!-- Global Settings (Always Relevant Across Workflows) -->
+    <div class="side-box">
+      <h3 data-i18n="navGlobalSettings">共通設定</h3>
       <div class="field">
         <label><span data-i18n="assemblyLabel">参照ゲノムビルド</span></label>
         <div class="segmented full" id="assemblySeg">
@@ -551,19 +674,31 @@
         </div>
       </div>
 
-      <div class="field">
-        <label><span data-i18n="spdiModeLabel">chr:pos:1:ALT 座標解釈</span></label>
-        <div class="segmented full" id="spdiModeSeg">
-          <button type="button" data-val="spdi" class="active">SPDI (0-based)</button>
-          <button type="button" data-val="ensembl">Ensembl (1-based)</button>
+      <label class="toggle-row">
+        <span data-i18n="maskSnpsLabel">共通SNP (MAF ≥ 1%) を回避</span>
+        <input type="checkbox" id="maskSnps" checked>
+      </label>
+
+      <label class="toggle-row" style="margin-bottom:4px;">
+        <span data-i18n="addM13Label">M13 シーケンス用タグを付加</span>
+        <input type="checkbox" id="addM13">
+      </label>
+
+      <div id="m13Box" class="hidden" style="margin-top:8px;">
+        <div class="field">
+          <label>M13 Forward (5'→3')</label>
+          <input type="text" id="m13Fwd" value="TGTAAAACGACGGCCAGT">
         </div>
-        <div class="hint" data-i18n="spdiModeHint">chrX:153803771:1:A の第3フィールド '1' の解釈方法</div>
+        <div class="field" style="margin-bottom:0;">
+          <label>M13 Reverse (5'→3')</label>
+          <input type="text" id="m13Rev" value="CAGGAAACAGCTATGACC">
+        </div>
       </div>
     </div>
 
-    <div class="side-section">
-      <h3 data-i18n="sangerSettings">Sanger 最適化設定</h3>
-
+    <!-- Contextual Sanger & Advanced Settings (auto-expands on Sanger modes) -->
+    <details id="sangerSettingsDrawer" open style="margin-bottom:0;background:var(--bg-sub);">
+      <summary data-i18n="sangerSettings">Sanger 最適化設定</summary>
       <div class="field">
         <label><span data-i18n="ampliconRange">アンプリコン長 (bp)</span></label>
         <div class="row-3">
@@ -591,31 +726,15 @@
         <div class="hint" data-i18n="sangerMarginHint">Sanger波形開始直後のノイズ領域 (30–50 bp) を回避します</div>
       </div>
 
-      <label class="toggle-row">
-        <span data-i18n="maskSnpsLabel">共通SNP (MAF ≥ 1%) を回避</span>
-        <input type="checkbox" id="maskSnps" checked>
-      </label>
-
-      <label class="toggle-row">
-        <span data-i18n="addM13Label">M13 シーケンス用タグを付加</span>
-        <input type="checkbox" id="addM13">
-      </label>
-
-      <div id="m13Box" class="hidden">
-        <div class="field">
-          <label>M13 Forward (5'→3')</label>
-          <input type="text" id="m13Fwd" value="TGTAAAACGACGGCCAGT">
-        </div>
-        <div class="field">
-          <label>M13 Reverse (5'→3')</label>
-          <input type="text" id="m13Rev" value="CAGGAAACAGCTATGACC">
-        </div>
-      </div>
-    </div>
-
-    <div class="side-section">
-      <details>
+      <details style="margin-bottom:0;">
         <summary data-i18n="advancedSettings">詳細プライマー条件</summary>
+        <div class="field">
+          <label><span data-i18n="spdiModeLabel">chr:pos:1:ALT 座標解釈</span></label>
+          <div class="segmented full" id="spdiModeSeg">
+            <button type="button" data-val="spdi" class="active">SPDI (0-based)</button>
+            <button type="button" data-val="ensembl">Ensembl (1-based)</button>
+          </div>
+        </div>
         <div class="field">
           <label><span data-i18n="primerLenLabel">プライマー長 (nt)</span></label>
           <div class="row-3">
@@ -653,62 +772,59 @@
           </div>
         </div>
         <div class="row-2">
-          <div class="field">
+          <div class="field" style="margin-bottom:0;">
             <label><span data-i18n="gcClampLabel">3' GCクランプ</span></label>
             <input type="number" id="gcClamp" value="1" min="0" max="3">
           </div>
-          <div class="field">
+          <div class="field" style="margin-bottom:0;">
             <label><span data-i18n="polyXLabel">最大Poly-X</span></label>
             <input type="number" id="maxPolyX" value="4" min="3" max="6">
           </div>
         </div>
       </details>
-      <div class="caption">PrimerLite v1.0 · SantaLucia 1998 NN · Ensembl / NCBI / UCSC</div>
+    </details>
+
+    <div class="side-footer">
+      PrimerLite v1.0 · SantaLucia 1998 NN<br>Ensembl · NCBI · UCSC · Standalone HTML
     </div>
   </aside>
 
-  <!-- Main area -->
+  <!-- Main Workspace -->
   <main class="main">
     <div class="top-bar">
-      <div class="brand">
+      <div class="top-bar-left">
         <h1>
-          <span>🧬 PrimerLite</span>
-          <span class="brand-badge">HTML/JS Standalone</span>
+          <span id="activeModeHeading" data-i18n="modeSingle">単一ターゲット設計</span>
+          <span class="brand-badge" id="activeBuildBadge">GRCh38</span>
         </h1>
         <p class="subtitle" data-i18n="appSubtitle">
-          HGVS・rsID・SPDI・VCF座標・ClinVar ID・エクソン指定・FASTA配列から、Sangerシーケンスに最適化されたプライマーをブラウザ単体で設計します。
+          HGVS・rsID・SPDI・VCF座標・ClinVar ID・エクソン・プロモーター・FASTA配列から、各種PCRプライマー＆プローブをブラウザ単体で設計・検証します。
         </p>
       </div>
 
-      <div class="lang-switcher">
-        <label for="langSelect">🌐</label>
-        <select id="langSelect" aria-label="Language">
-          <option value="ja">日本語</option>
-          <option value="en">English</option>
-          <option value="de">Deutsch</option>
-          <option value="es">Español</option>
-          <option value="it">Italiano</option>
-          <option value="zh">中文 (简体)</option>
-          <option value="ko">한국어</option>
-        </select>
+      <div class="top-bar-right">
+        <button type="button" class="btn btn-sm" id="toggleFormatsBtn">📖 <span data-i18n="formatsBtnLbl">入力形式 (13種)</span></button>
+        <div class="lang-switcher">
+          <label for="langSelect">🌐</label>
+          <select id="langSelect" aria-label="Language">
+            <option value="ja">日本語</option>
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+            <option value="es">Español</option>
+            <option value="it">Italiano</option>
+            <option value="zh">中文 (简体)</option>
+            <option value="ko">한국어</option>
+          </select>
+        </div>
       </div>
     </div>
 
-    <!-- Mode Switcher -->
-    <div style="margin-bottom: 14px;">
-      <div class="segmented" id="modeSeg">
-        <button type="button" data-val="single" class="active" data-i18n="modeSingle">単一ターゲット設計</button>
-        <button type="button" data-val="batch" data-i18n="modeBatch">一括バッチ設計 (複数行 / VCF / CSV)</button>
-        <button type="button" data-val="raw" data-i18n="modeRaw">DNA / FASTA 直接入力 (オフライン)</button>
-        <button type="button" data-val="meth" data-i18n="modeMeth">メチル化 (BSP / MSP / MS-HRM)</button>
-        <button type="button" data-val="hrm" data-i18n="modeHrm">HRM 変異解析</button>
-        <button type="button" data-val="probe" data-i18n="modeProbe">プローブ / dPCR (TaqMan・dPCR)</button>
+    <!-- On-demand Supported Formats Guide Drawer -->
+    <div id="formatsDrawer" class="card hidden" style="padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong data-i18n="supportedFormatsTitle">対応している入力形式一覧 (13形式)</strong>
+        <button type="button" class="btn btn-sm" id="closeFormatsBtn">✕</button>
       </div>
-    </div>
-
-    <!-- Supported formats collapsible guide -->
-    <details>
-      <summary data-i18n="supportedFormatsTitle">対応している入力形式一覧 (12形式)</summary>
       <div class="table-wrap" style="margin-bottom:0;">
         <table>
           <thead>
@@ -721,39 +837,43 @@
           <tbody id="formatsTableBody"></tbody>
         </table>
       </div>
-    </details>
+    </div>
 
     <!-- Mode 1: Single Target -->
     <section id="panelSingle">
-      <div class="caption" data-i18n="exampleHint">サンプル入力をクリックして試すことができます:</div>
-      <div class="pills" id="examplePills"></div>
+      <div class="card">
+        <div class="caption" style="margin-top:0;" data-i18n="exampleHint">サンプル入力をクリックして試すことができます:</div>
+        <div class="pills" id="examplePills"></div>
 
-      <form id="singleForm">
-        <div class="search-row">
-          <input type="text" id="singleQuery" value="TP53:c.524G>A"
-                 data-i18n-placeholder="singlePlaceholder"
-                 placeholder="TP53:c.524G>A, NM_000277.2:c.1A>G, rs1228544607, chrX:153803771:1:A">
-          <button type="submit" class="btn btn-primary" id="singleSubmitBtn" data-i18n="designBtn">プライマー設計</button>
-        </div>
-      </form>
-      <div class="caption" id="formatPreview"></div>
+        <form id="singleForm">
+          <div class="search-row">
+            <input type="text" id="singleQuery" value="TP53:c.524G>A"
+                   data-i18n-placeholder="singlePlaceholder"
+                   placeholder="TP53:c.524G>A, NM_000277.2:c.1A>G, rs1228544607, chrX:153803771:1:A">
+            <button type="submit" class="btn btn-primary" id="singleSubmitBtn" data-i18n="designBtn">プライマー設計</button>
+          </div>
+        </form>
+        <div class="caption" id="formatPreview" style="margin-bottom:0;"></div>
+      </div>
       <div id="singleOutput" style="margin-top: 14px;"></div>
     </section>
 
     <!-- Mode 2: Batch -->
     <section id="panelBatch" class="hidden">
-      <p class="caption" data-i18n="batchDesc">複数の変異を1行ずつ入力するか、VCF / CSV / TSV ファイルを読み込んで一括でプライマーを設計します。</p>
-      <div class="field">
-        <input type="file" id="batchFile" accept=".vcf,.csv,.tsv,.txt">
-      </div>
-      <div class="field">
-        <textarea id="batchText" rows="6">TP53:c.524G>A
+      <div class="card">
+        <p class="caption" style="margin-top:0;" data-i18n="batchDesc">複数の変異を1行ずつ入力するか、VCF / CSV / TSV ファイルを読み込んで一括でプライマーを設計します。</p>
+        <div class="field">
+          <input type="file" id="batchFile" accept=".vcf,.csv,.tsv,.txt">
+        </div>
+        <div class="field">
+          <textarea id="batchText" rows="6">TP53:c.524G>A
 NM_000277.2:c.1A>G
 rs1228544607
 chrX:153803771:1:A</textarea>
-      </div>
-      <div class="action-row">
-        <button type="button" class="btn btn-primary" id="batchRunBtn" data-i18n="batchRunBtn">一括設計を実行</button>
+        </div>
+        <div class="action-row" style="margin-bottom:0;">
+          <button type="button" class="btn btn-primary" id="batchRunBtn" data-i18n="batchRunBtn">一括設計を実行</button>
+        </div>
       </div>
       <div id="batchProgress" class="progress-wrap hidden">
         <div class="caption" id="batchProgressText"></div>
@@ -764,9 +884,10 @@ chrX:153803771:1:A</textarea>
 
     <!-- Mode 3: Direct DNA / FASTA -->
     <section id="panelRaw" class="hidden">
-      <p class="caption" data-i18n="rawDesc">参照ゲノムAPIを使用せず、任意のDNA配列・FASTA配列からオフラインでプライマーを設計します。ターゲット位置を [G/A] または [TARGET] のように角括弧で囲むと自動認識されます。</p>
-      <div class="field">
-        <textarea id="rawSeqInput" rows="10">>TP53_exon5_demo_sequence (target R175H marked with [G/A])
+      <div class="card">
+        <p class="caption" style="margin-top:0;" data-i18n="rawDesc">参照ゲノムAPIを使用せず、任意のDNA配列・FASTA配列からオフラインでプライマーを設計します。ターゲット位置を [G/A] または [TARGET] のように角括弧で囲むと自動認識されます。</p>
+        <div class="field">
+          <textarea id="rawSeqInput" rows="10">>TP53_exon5_demo_sequence (target R175H marked with [G/A])
 TACTCCCCTGCCCTCAACAAGATGTTTTGCCAACTGGCCAAGACCTGCCCTGTGCAGCTGTGGGTTGATTCCACACCCCC
 GCCCGGCACCCGCGTCCGCGCCATGGCCATCTACAAGCAGTCACAGCACATGACGGAGGTTGTGAGGCGCTGCCCCCACC
 ATGAGCGCTGCTCAGATAGCGATGGTCTGGCCCCTCCTCAGCATCTTATCCGAGTGGAAGGAAATTTGCGTGTGGAGTAT
@@ -777,18 +898,19 @@ AGAGGAAGAGAATCTCCGCAAGAAAGGGGAGCCTCACCACGAGCTGCCCCCAGGGAGCACTAAGCGAGCACTGCCCAACA
 ACACCAGCTCCTCTCCCCAGCCAAAGAAGAAACCACTGGATGGAGAATATTTCACCCTTCAGATCCGTGGGCGTGAGCGC
 TTCGAGATGTTCCGAGAGCTGAATGAGGCCTTGGAACTCAAGGATGCCCAGGCTGGGAAGGAGCCAGGGGGGAGCAGGGC
 TCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTG</textarea>
-      </div>
-      <div class="action-row">
-        <button type="button" class="btn btn-primary" id="rawRunBtn" data-i18n="rawRunBtn">配列からプライマー設計</button>
+        </div>
+        <div class="action-row" style="margin-bottom:0;">
+          <button type="button" class="btn btn-primary" id="rawRunBtn" data-i18n="rawRunBtn">配列からプライマー設計</button>
+        </div>
       </div>
       <div id="rawOutput" style="margin-top:14px;"></div>
     </section>
 
-    <!-- Mode 4: Methylation Primers (BSP / MSP) -->
+    <!-- Mode 4: Methylation Primers (BSP / MSP / MS-HRM) -->
     <section id="panelMeth" class="hidden">
-      <p class="caption" data-i18n="methDesc">バイサルファイト処理DNA用のプライマーを設計します。Sanger解析向けバイアスレス増幅の BSP（Bisulfite Sequencing PCR）と、メチル化(M)／非メチル化(U)特異的ペアを同時設計する MSP（Methylation-Specific PCR）に対応しています。</p>
+      <div class="card">
+        <p class="caption" style="margin-top:0;" data-i18n="methDesc">バイサルファイト処理DNA用のプライマーを設計します。Sanger解析向けバイアスレス増幅の BSP（Bisulfite Sequencing PCR）と、メチル化(M)／非メチル化(U)特異的ペアを同時設計する MSP（Methylation-Specific PCR）に対応しています。</p>
 
-      <div class="card" style="padding:12px 14px;">
         <div class="meth-controls-grid">
           <div class="field" style="margin-bottom:0;">
             <label><span data-i18n="methAssayLabel">設計タイプ</span></label>
@@ -859,29 +981,31 @@ TCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTG
             </div>
           </div>
         </details>
+
+        <hr class="card-divider">
+
+        <div class="caption" style="margin-top:0;" data-i18n="methExampleHint">サンプル（プロモーター / CpGアイランド / オフラインFASTA）をクリックして試せます:</div>
+        <div class="pills" id="methExamplePills"></div>
+
+        <form id="methForm">
+          <div class="field">
+            <textarea id="methQuery" rows="3" data-i18n-placeholder="methPlaceholder"
+                      placeholder="例: MGMT promoter, MLH1 promoter, chr10:129466900-129467250, またはDNA/FASTA配列を直接貼り付け">MGMT promoter</textarea>
+          </div>
+          <div class="action-row" style="margin-top:6px;margin-bottom:0;">
+            <button type="submit" class="btn btn-primary" id="methSubmitBtn" data-i18n="methRunBtn">メチル化プライマー設計</button>
+            <span class="caption" id="methFormatPreview" style="margin:0;"></span>
+          </div>
+        </form>
       </div>
-
-      <div class="caption" data-i18n="methExampleHint">サンプル（プロモーター / CpGアイランド / オフラインFASTA）をクリックして試せます:</div>
-      <div class="pills" id="methExamplePills"></div>
-
-      <form id="methForm">
-        <div class="field">
-          <textarea id="methQuery" rows="3" data-i18n-placeholder="methPlaceholder"
-                    placeholder="例: MGMT promoter, MLH1 promoter, chr10:129466900-129467250, またはDNA/FASTA配列を直接貼り付け">MGMT promoter</textarea>
-        </div>
-        <div class="action-row" style="margin-top:6px;">
-          <button type="submit" class="btn btn-primary" id="methSubmitBtn" data-i18n="methRunBtn">メチル化プライマー設計</button>
-          <span class="caption" id="methFormatPreview" style="margin:0;"></span>
-        </div>
-      </form>
       <div id="methOutput" style="margin-top:14px;"></div>
     </section>
 
     <!-- Mode 5: HRM (High-Resolution Melting) -->
     <section id="panelHrm" class="hidden">
-      <p class="caption" data-i18n="hrmDesc">高解像度融解曲線（HRM）による変異・SNPスキャニング用の超短鎖プライマーを設計します。単一融解ドメイン（局所GC均一性）・アンプリコン全体の共通SNP回避・WT/MUT予測Tm差とSNP融解クラス（Class 1–4）の評価に対応しています。</p>
+      <div class="card">
+        <p class="caption" style="margin-top:0;" data-i18n="hrmDesc">高解像度融解曲線（HRM）による変異・SNPスキャニング用の超短鎖プライマーを設計します。単一融解ドメイン（局所GC均一性）・アンプリコン全体の共通SNP回避・WT/MUT予測Tm差とSNP融解クラス（Class 1–4）の評価に対応しています。</p>
 
-      <div class="card" style="padding:12px 14px;">
         <div class="meth-param-grid">
           <div class="field" style="margin-bottom:0;">
             <label><span data-i18n="hrmAmpMinLbl">産物長 最小 (bp)</span></label>
@@ -907,29 +1031,31 @@ TCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTG
             </label>
           </div>
         </div>
+
+        <hr class="card-divider">
+
+        <div class="caption" style="margin-top:0;" data-i18n="hrmExampleHint">HRMサンプルをクリックして試せます:</div>
+        <div class="pills" id="hrmExamplePills"></div>
+
+        <form id="hrmForm">
+          <div class="field">
+            <textarea id="hrmQuery" rows="2" data-i18n-placeholder="hrmPlaceholder"
+                      placeholder="例: TP53:c.524G>A, rs1228544607, NM_000277.2:c.1A>G, chrX:153803771:1:A, または [REF/ALT] 付FASTA">TP53:c.524G>A</textarea>
+          </div>
+          <div class="action-row" style="margin-top:6px;margin-bottom:0;">
+            <button type="submit" class="btn btn-primary" id="hrmSubmitBtn" data-i18n="hrmRunBtn">HRMプライマー設計</button>
+            <span class="caption" id="hrmFormatPreview" style="margin:0;"></span>
+          </div>
+        </form>
       </div>
-
-      <div class="caption" data-i18n="hrmExampleHint">HRMサンプルをクリックして試せます:</div>
-      <div class="pills" id="hrmExamplePills"></div>
-
-      <form id="hrmForm">
-        <div class="field">
-          <textarea id="hrmQuery" rows="2" data-i18n-placeholder="hrmPlaceholder"
-                    placeholder="例: TP53:c.524G>A, rs1228544607, NM_000277.2:c.1A>G, chrX:153803771:1:A, または [REF/ALT] 付FASTA">TP53:c.524G>A</textarea>
-        </div>
-        <div class="action-row" style="margin-top:6px;">
-          <button type="submit" class="btn btn-primary" id="hrmSubmitBtn" data-i18n="hrmRunBtn">HRMプライマー設計</button>
-          <span class="caption" id="hrmFormatPreview" style="margin:0;"></span>
-        </div>
-      </form>
       <div id="hrmOutput" style="margin-top:14px;"></div>
     </section>
 
     <!-- Mode 6: SNP Probe (TaqMan) & Digital PCR (dPCR) -->
     <section id="panelProbe" class="hidden">
-      <p class="caption" data-i18n="probeDesc">リアルタイムPCR（TaqMan SNP）およびデジタルPCR（dPCR 希少変異検出 / コピー数・絶対定量）用のプローブ＋短鎖プライマーを同時設計します。5'末端G回避・C≥G鎖選択・Probe Tm > Primer Tm・cfDNA/FFPE向け超短鎖設計（≤100 bp）・レイン低減QCに対応しています。</p>
+      <div class="card">
+        <p class="caption" style="margin-top:0;" data-i18n="probeDesc">リアルタイムPCR（TaqMan SNP）およびデジタルPCR（dPCR 希少変異検出 / コピー数・絶対定量）用のプローブ＋短鎖プライマーを同時設計します。5'末端G回避・C≥G鎖選択・Probe Tm > Primer Tm・cfDNA/FFPE向け超短鎖設計（≤100 bp）・レイン低減QCに対応しています。</p>
 
-      <div class="card" style="padding:12px 14px;">
         <div class="field" style="margin-bottom:10px;">
           <label><span data-i18n="probePlatformLabel">アッセイ種別 (qPCR / dPCR)</span></label>
           <div class="segmented full" id="probePlatformSeg">
@@ -1004,22 +1130,99 @@ TCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTG
             </div>
           </div>
         </details>
+
+        <hr class="card-divider">
+
+        <div class="caption" style="margin-top:0;" data-i18n="probeExampleHint">SNPサンプル（rsID / HGVS / SPDI / VCF / オフラインFASTA）をクリックして試せます:</div>
+        <div class="pills" id="probeExamplePills"></div>
+
+        <form id="probeForm">
+          <div class="field">
+            <textarea id="probeQuery" rows="2" data-i18n-placeholder="probePlaceholder"
+                      placeholder="例: rs1228544607, TP53:c.524G>A, NM_000277.2:c.1A>G, chrX:153803771:1:A, chr17-7675088-C-T, または [REF/ALT] 付FASTA">rs1228544607</textarea>
+          </div>
+          <div class="action-row" style="margin-top:6px;margin-bottom:0;">
+            <button type="submit" class="btn btn-primary" id="probeSubmitBtn" data-i18n="probeRunBtn">SNPプローブ＋プライマー設計</button>
+            <span class="caption" id="probeFormatPreview" style="margin:0;"></span>
+          </div>
+        </form>
       </div>
-
-      <div class="caption" data-i18n="probeExampleHint">SNPサンプル（rsID / HGVS / SPDI / VCF / オフラインFASTA）をクリックして試せます:</div>
-      <div class="pills" id="probeExamplePills"></div>
-
-      <form id="probeForm">
-        <div class="field">
-          <textarea id="probeQuery" rows="2" data-i18n-placeholder="probePlaceholder"
-                    placeholder="例: rs1228544607, TP53:c.524G>A, NM_000277.2:c.1A>G, chrX:153803771:1:A, chr17-7675088-C-T, または [REF/ALT] 付FASTA">rs1228544607</textarea>
-        </div>
-        <div class="action-row" style="margin-top:6px;">
-          <button type="submit" class="btn btn-primary" id="probeSubmitBtn" data-i18n="probeRunBtn">SNPプローブ＋プライマー設計</button>
-          <span class="caption" id="probeFormatPreview" style="margin:0;"></span>
-        </div>
-      </form>
       <div id="probeOutput" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- Mode 7: In-Silico PCR / Primer & Probe Simulator -->
+    <section id="panelInsilico" class="hidden">
+      <div class="card">
+        <p class="caption" style="margin-top:0;" data-i18n="insilicoDesc">手持ちのForward / Reverseプライマー配列・プローブ配列（任意）・対象座標や変異（またはFASTA配列）を入力して、増幅領域・産物長・Tm・ダイマー・共通SNP重複・予測融解曲線（HRM / MS-HRM）を推定します。</p>
+
+        <div class="caption" style="margin-top:0;" data-i18n="insilicoExampleHint">サンプル（Sanger / TaqManプローブ / HRM / バイサルファイト / オフラインFASTA）をクリックして試せます:</div>
+        <div class="pills" id="insilicoExamplePills"></div>
+
+        <hr class="card-divider">
+
+        <form id="insilicoForm">
+          <div class="row-2">
+            <div class="field">
+              <label><span data-i18n="insilicoFwdLbl">Forward プライマー配列 (5'→3')</span></label>
+              <input type="text" id="isFwdSeq" style="font-family:var(--font-mono);" value="TAGGGCACCACCACACTATG" placeholder="5' → 3' DNA (例: TAGGGCACCACCACACTATG)">
+            </div>
+            <div class="field">
+              <label><span data-i18n="insilicoRevLbl">Reverse プライマー配列 (5'→3')</span></label>
+              <input type="text" id="isRevSeq" style="font-family:var(--font-mono);" value="TTTCTTTGCTGCCGTCTTCC" placeholder="5' → 3' DNA (例: TTTCTTTGCTGCCGTCTTCC)">
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label><span data-i18n="insilicoProbeLbl">プローブ配列 (5'→3', 任意)</span></label>
+              <input type="text" id="isProbeSeq" style="font-family:var(--font-mono);" value="" data-i18n-placeholder="insilicoProbePlaceholder" placeholder="任意: TaqMan / MGB プローブ配列 (5'→3')">
+            </div>
+            <div class="field">
+              <label><span data-i18n="insilicoProbeChemLbl">プローブTm計算方式</span></label>
+              <div class="segmented full" id="isProbeChemSeg">
+                <button type="button" data-val="mgb" class="active">MGB (+補正)</button>
+                <button type="button" data-val="standard">BHQ / TAMRA</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label><span data-i18n="insilicoTargetLbl">対象 Position / 変異 / 遺伝子 / FASTA 配列 (任意・未入力時はオリゴQCのみ実行)</span></label>
+            <textarea id="isTargetQuery" rows="2" data-i18n-placeholder="insilicoTargetPlaceholder" placeholder="例: TP53:c.524G>A, rs1228544607, chr17:7675088, MGMT promoter, または参照FASTA配列">TP53:c.524G>A</textarea>
+          </div>
+
+          <div class="meth-param-grid" style="margin-top:6px;">
+            <div class="field" style="margin-bottom:0;">
+              <label><span data-i18n="insilicoWindowLbl">探索範囲 (±bp)</span></label>
+              <input type="number" id="isFlankBp" value="2000" min="300" max="5000" step="250">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label><span data-i18n="insilicoMaxMmLbl">許容ミスマッチ数/primer</span></label>
+              <input type="number" id="isMaxMm" value="1" min="0" max="3">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label><span data-i18n="insilicoBisulfiteLbl">バイサルファイトDNA想定</span></label>
+              <label class="toggle-row" style="margin:6px 0 0;">
+                <span class="hint" data-i18n="insilicoBisulfiteHint">メチル化プライマー検証</span>
+                <input type="checkbox" id="isBisulfite">
+              </label>
+            </div>
+            <div class="field hidden" id="isBisStrandWrap" style="margin-bottom:0;">
+              <label><span data-i18n="methStrandLabel">バイサルファイト対象鎖</span></label>
+              <div class="segmented full" id="isBisStrandSeg">
+                <button type="button" data-val="+" class="active">Top (+)</button>
+                <button type="button" data-val="-">Bottom (-)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-row" style="margin-top:12px;margin-bottom:0;">
+            <button type="submit" class="btn btn-primary" id="isSubmitBtn" data-i18n="insilicoRunBtn">増幅領域・Tm・融解曲線を推定</button>
+            <span class="caption" id="isFormatPreview" style="margin:0;"></span>
+          </div>
+        </form>
+      </div>
+      <div id="insilicoOutput" style="margin-top:14px;"></div>
     </section>
   </main>
 </div>
@@ -3084,6 +3287,365 @@ const HRM_ALT_SUB_I18N = {
 };
 
 for (const [lang, ext] of Object.entries(HRM_ALT_SUB_I18N)) {
+  if (!I18N[lang]) continue;
+  Object.assign(I18N[lang], ext);
+}
+
+const INSILICO_I18N = {
+  ja: {
+    modeInsilico: "インシリコPCR / 検証",
+    insilicoDesc: "手持ちのForward / Reverseプライマー配列・プローブ配列（任意）・対象座標や変異（またはFASTA配列）を入力して、増幅領域・産物長・Tm・ダイマー・共通SNP重複・予測融解曲線（HRM / MS-HRM）を推定します。",
+    insilicoExampleHint: "サンプル（Sanger / TaqManプローブ / HRM / バイサルファイト / オフラインFASTA）をクリックして試せます:",
+    insilicoFwdLbl: "Forward プライマー配列 (5'→3')",
+    insilicoRevLbl: "Reverse プライマー配列 (5'→3')",
+    insilicoProbeLbl: "プローブ配列 (5'→3', 任意)",
+    insilicoProbePlaceholder: "任意: TaqMan / MGB プローブ配列 (5'→3')",
+    insilicoProbeChemLbl: "プローブTm計算方式",
+    insilicoTargetLbl: "対象 Position / 変異 / 遺伝子 / FASTA 配列 (任意・未入力時はオリゴQCのみ実行)",
+    insilicoTargetPlaceholder: "例: TP53:c.524G>A, rs1228544607, chr17:7675088, MGMT promoter, または参照FASTA配列",
+    insilicoWindowLbl: "探索範囲 (±bp)",
+    insilicoMaxMmLbl: "許容ミスマッチ数/primer",
+    insilicoBisulfiteLbl: "バイサルファイトDNA想定",
+    insilicoBisulfiteHint: "メチル化プライマー検証",
+    insilicoRunBtn: "増幅領域・Tm・融解曲線を推定",
+    insilicoSimulating: "インシリコPCR・融解曲線推定中...",
+    insilicoErrNeedPrimers: "Forward / Reverse プライマー配列（有効なDNA塩基 A/C/G/T/Y/R、10 nt以上）を入力してください。",
+    insilicoErrNoProduct: "探索範囲内でこのプライマーペアによる増幅産物は検出されませんでした。探索範囲 (±bp) の拡大・許容ミスマッチ数の増加・ビルド (GRCh38/GRCh37) またはバイサルファイト設定をご確認ください。",
+    insilicoOligoOnlyNote: "対象Position/配列が未入力のため、プライマー（およびプローブ）の熱力学QCと外部特異性検証リンクを表示しています。",
+    insilicoCardProduct: "推定増幅産物",
+    insilicoCardTm: "産物Tm / 推奨Ta",
+    insilicoCardTargetCov: "ターゲット包含 / 距離",
+    insilicoCardDomain: "融解ドメイン / SNP",
+    insilicoCovered: "包含あり",
+    insilicoNotCovered: "産物外",
+    insilicoProbeHit: "プローブ結合確認",
+    insilicoProbeMiss: "プローブがアンプリコン内に結合しませんでした",
+    insilicoProbeOverlapPri: "プローブがプライマー結合部位と重複しています",
+    insilicoSwappedNote: "入力されたForwardとReverseは相補鎖向きが逆転していたため、自動的に正しい増幅方向へ割り当てました。",
+    insilicoTailNote: "{dir} プライマーの5'側に {n} bp の非結合テール (M13タグ等) を検出しました。",
+    insilicoMmNote: "{dir} プライマーに {n} 塩基のミスマッチがあります",
+    insilicoProductsHeading: "検出された増幅産物候補",
+    insilicoTabMelt: "予測融解曲線 (F(T) / -dF/dT)",
+    insilicoTabMap: "増幅領域・結合位置図",
+    insilicoTabSeq: "推定アンプリコン配列",
+    insilicoTabQc: "オリゴ熱力学・結合QC詳細",
+    insilicoRecTa: "推奨Ta",
+    insilicoMismatchLbl: "ミスマッチ",
+    insilicoBindingLbl: "結合部位"
+  },
+  en: {
+    modeInsilico: "In-Silico PCR / Verify",
+    insilicoDesc: "Enter your Forward & Reverse primer sequences, an optional probe sequence, and a target position/variant/gene (or FASTA) to simulate the amplified region, amplicon length, Tm, dimers, common SNP overlaps, and predicted melting curves (HRM / MS-HRM).",
+    insilicoExampleHint: "Click an example (Sanger, TaqMan probe, HRM, Bisulfite MS-HRM, or offline FASTA):",
+    insilicoFwdLbl: "Forward primer sequence (5'→3')",
+    insilicoRevLbl: "Reverse primer sequence (5'→3')",
+    insilicoProbeLbl: "Probe sequence (5'→3', optional)",
+    insilicoProbePlaceholder: "Optional: TaqMan / MGB probe sequence (5'→3')",
+    insilicoProbeChemLbl: "Probe Tm chemistry",
+    insilicoTargetLbl: "Target position / variant / gene / FASTA (optional; leave blank for oligo QC only)",
+    insilicoTargetPlaceholder: "e.g., TP53:c.524G>A, rs1228544607, chr17:7675088, MGMT promoter, or FASTA sequence",
+    insilicoWindowLbl: "Search window (±bp)",
+    insilicoMaxMmLbl: "Max mismatches/primer",
+    insilicoBisulfiteLbl: "Bisulfite-converted DNA",
+    insilicoBisulfiteHint: "Verify methylation primers",
+    insilicoRunBtn: "Simulate amplicon, Tm & melt curve",
+    insilicoSimulating: "Simulating in-silico PCR...",
+    insilicoErrNeedPrimers: "Please enter valid Forward and Reverse primer sequences (A/C/G/T/Y/R, ≥10 nt).",
+    insilicoErrNoProduct: "No PCR product was found in the search window. Try widening the search window (±bp), increasing allowed mismatches, switching genome build (GRCh38/GRCh37), or toggling Bisulfite mode.",
+    insilicoOligoOnlyNote: "No target locus/template entered; displaying primer/probe thermodynamic QC and external genome-wide specificity links.",
+    insilicoCardProduct: "Predicted amplicon",
+    insilicoCardTm: "Amplicon Tm / Rec. Ta",
+    insilicoCardTargetCov: "Target coverage / dist.",
+    insilicoCardDomain: "Melt domain / SNPs",
+    insilicoCovered: "Covered",
+    insilicoNotCovered: "Outside amplicon",
+    insilicoProbeHit: "Probe bound inside amplicon",
+    insilicoProbeMiss: "Probe did not bind within the predicted amplicon",
+    insilicoProbeOverlapPri: "Probe overlaps a primer binding site",
+    insilicoSwappedNote: "Input Forward/Reverse strands were reversed relative to the reference; orientation was automatically matched.",
+    insilicoTailNote: "Detected a {n}-bp unaligned 5' tail (e.g., M13 tag) on {dir} primer.",
+    insilicoMmNote: "{dir} primer has {n} mismatch(es)",
+    insilicoProductsHeading: "Predicted PCR products",
+    insilicoTabMelt: "Predicted melt curve (F(T) / -dF/dT)",
+    insilicoTabMap: "Amplicon & binding schematic",
+    insilicoTabSeq: "Annotated amplicon sequence",
+    insilicoTabQc: "Oligo thermodynamics & binding QC",
+    insilicoRecTa: "Rec. Ta",
+    insilicoMismatchLbl: "Mismatches",
+    insilicoBindingLbl: "Binding site"
+  },
+  de: {
+    modeInsilico: "In-Silico PCR / Prüfen",
+    insilicoDesc: "Geben Sie Forward-/Reverse-Primer, optional eine Sonde und eine Position/Variante (oder FASTA) ein, um Amplikon, Produktlänge, Tm, Dimere, SNP-Überlappungen und Schmelzkurven (HRM / MS-HRM) zu berechnen.",
+    insilicoExampleHint: "Klicken Sie auf ein Beispiel (Sanger, TaqMan-Sonde, HRM, Bisulfit oder Offline-FASTA):",
+    insilicoFwdLbl: "Forward-Primer (5'→3')",
+    insilicoRevLbl: "Reverse-Primer (5'→3')",
+    insilicoProbeLbl: "Sondensequenz (5'→3', optional)",
+    insilicoProbePlaceholder: "Optional: TaqMan-/MGB-Sonde (5'→3')",
+    insilicoProbeChemLbl: "Sonden-Tm-Chemie",
+    insilicoTargetLbl: "Zielposition / Variante / Gen / FASTA (optional; leer für reine Oligo-QC)",
+    insilicoTargetPlaceholder: "z. B. TP53:c.524G>A, rs1228544607, chr17:7675088, MGMT promoter oder FASTA",
+    insilicoWindowLbl: "Suchfenster (±bp)",
+    insilicoMaxMmLbl: "Max. Mismatches/Primer",
+    insilicoBisulfiteLbl: "Bisulfit-konvertierte DNA",
+    insilicoBisulfiteHint: "Methylierungsprimer prüfen",
+    insilicoRunBtn: "Amplikon, Tm & Schmelzkurve berechnen",
+    insilicoSimulating: "In-Silico-PCR läuft...",
+    insilicoErrNeedPrimers: "Bitte gültige Forward- und Reverse-Primer eingeben (A/C/G/T/Y/R, ≥10 nt).",
+    insilicoErrNoProduct: "Kein PCR-Produkt im Suchfenster gefunden. Erweitern Sie das Suchfenster, Mismatches, Build oder Bisulfit-Option.",
+    insilicoOligoOnlyNote: "Kein Zielort eingegeben; es werden Oligo-QC und externe Spezifitätslinks angezeigt.",
+    insilicoCardProduct: "Prognostiziertes Amplikon",
+    insilicoCardTm: "Amplikon-Tm / Empf. Ta",
+    insilicoCardTargetCov: "Zielabdeckung / Abstand",
+    insilicoCardDomain: "Schmelzdomäne / SNPs",
+    insilicoCovered: "Abgedeckt",
+    insilicoNotCovered: "Außerhalb",
+    insilicoProbeHit: "Sonde im Amplikon gebunden",
+    insilicoProbeMiss: "Sonde bindet nicht im Amplikon",
+    insilicoProbeOverlapPri: "Sonde überlappt Primer-Bindestelle",
+    insilicoSwappedNote: "Forward/Reverse-Orientierung wurde automatisch an den Referenzstrang angepasst.",
+    insilicoTailNote: "{n} bp ungebundener 5'-Tag (z. B. M13) an {dir}-Primer erkannt.",
+    insilicoMmNote: "{dir}-Primer hat {n} Mismatch(es)",
+    insilicoProductsHeading: "Gefundene PCR-Produkte",
+    insilicoTabMelt: "Schmelzkurve (F(T) / -dF/dT)",
+    insilicoTabMap: "Amplikon- & Bindungsschema",
+    insilicoTabSeq: "Annotierte Amplikonsequenz",
+    insilicoTabQc: "Oligo-Thermodynamik & QC",
+    insilicoRecTa: "Empf. Ta",
+    insilicoMismatchLbl: "Mismatches",
+    insilicoBindingLbl: "Bindestelle"
+  },
+  es: {
+    modeInsilico: "PCR In-Silico / Verificar",
+    insilicoDesc: "Ingrese sus primers Forward/Reverse, una sonda opcional y una posición/variante/gen (o FASTA) para estimar el amplicón, longitud, Tm, dímeros, SNPs comunes y curvas de fusión (HRM / MS-HRM).",
+    insilicoExampleHint: "Haga clic en un ejemplo (Sanger, sonda TaqMan, HRM, bisulfito o FASTA sin conexión):",
+    insilicoFwdLbl: "Primer Forward (5'→3')",
+    insilicoRevLbl: "Primer Reverse (5'→3')",
+    insilicoProbeLbl: "Secuencia de sonda (5'→3', opcional)",
+    insilicoProbePlaceholder: "Opcional: sonda TaqMan / MGB (5'→3')",
+    insilicoProbeChemLbl: "Química Tm de sonda",
+    insilicoTargetLbl: "Posición / variante / gen / FASTA (opcional; vacío = solo QC de oligos)",
+    insilicoTargetPlaceholder: "ej.: TP53:c.524G>A, rs1228544607, chr17:7675088, MGMT promoter o FASTA",
+    insilicoWindowLbl: "Ventana de búsqueda (±pb)",
+    insilicoMaxMmLbl: "Máx. desajustes/primer",
+    insilicoBisulfiteLbl: "ADN convertido con bisulfito",
+    insilicoBisulfiteHint: "Verificar primers de metilación",
+    insilicoRunBtn: "Simular amplicón, Tm y curva de fusión",
+    insilicoSimulating: "Simulando PCR in-silico...",
+    insilicoErrNeedPrimers: "Ingrese secuencias válidas de Forward y Reverse (A/C/G/T/Y/R, ≥10 nt).",
+    insilicoErrNoProduct: "No se encontró producto PCR en la ventana. Amplíe la ventana (±pb), los desajustes, el genoma o el modo bisulfito.",
+    insilicoOligoOnlyNote: "Sin molde/posición; se muestra el QC termodinámico y enlaces externos de especificidad.",
+    insilicoCardProduct: "Amplicón predicho",
+    insilicoCardTm: "Tm amplicón / Ta rec.",
+    insilicoCardTargetCov: "Cobertura diana / dist.",
+    insilicoCardDomain: "Dominio / SNPs",
+    insilicoCovered: "Cubierto",
+    insilicoNotCovered: "Fuera del amplicón",
+    insilicoProbeHit: "Sonda unida en el amplicón",
+    insilicoProbeMiss: "La sonda no se unió dentro del amplicón",
+    insilicoProbeOverlapPri: "La sonda se solapa con un primer",
+    insilicoSwappedNote: "La orientación Forward/Reverse se ajustó automáticamente a la hebra de referencia.",
+    insilicoTailNote: "Se detectó una cola 5' de {n} pb (ej. M13) en el primer {dir}.",
+    insilicoMmNote: "El primer {dir} tiene {n} desajuste(s)",
+    insilicoProductsHeading: "Productos PCR detectados",
+    insilicoTabMelt: "Curva de fusión (F(T) / -dF/dT)",
+    insilicoTabMap: "Esquema del amplicón y unión",
+    insilicoTabSeq: "Secuencia anotada del amplicón",
+    insilicoTabQc: "Termodinámica y QC de oligos",
+    insilicoRecTa: "Ta rec.",
+    insilicoMismatchLbl: "Desajustes",
+    insilicoBindingLbl: "Sitio de unión"
+  },
+  it: {
+    modeInsilico: "PCR In-Silico / Verifica",
+    insilicoDesc: "Inserisci i primer Forward/Reverse, una sonda opzionale e una posizione/variante/gene (o FASTA) per stimare amplicone, lunghezza, Tm, dimeri, SNP comuni e curve di fusione (HRM / MS-HRM).",
+    insilicoExampleHint: "Fai clic su un esempio (Sanger, sonda TaqMan, HRM, bisolfito o FASTA offline):",
+    insilicoFwdLbl: "Primer Forward (5'→3')",
+    insilicoRevLbl: "Primer Reverse (5'→3')",
+    insilicoProbeLbl: "Sequenza sonda (5'→3', opzionale)",
+    insilicoProbePlaceholder: "Opzionale: sonda TaqMan / MGB (5'→3')",
+    insilicoProbeChemLbl: "Chimica Tm sonda",
+    insilicoTargetLbl: "Posizione / variante / gene / FASTA (opzionale; vuoto = solo QC oligo)",
+    insilicoTargetPlaceholder: "es.: TP53:c.524G>A, rs1228544607, chr17:7675088, MGMT promoter o FASTA",
+    insilicoWindowLbl: "Finestra di ricerca (±bp)",
+    insilicoMaxMmLbl: "Max mismatch/primer",
+    insilicoBisulfiteLbl: "DNA convertito con bisolfito",
+    insilicoBisulfiteHint: "Verifica primer metilazione",
+    insilicoRunBtn: "Simula amplicone, Tm e curva di fusione",
+    insilicoSimulating: "Simulazione PCR in-silico...",
+    insilicoErrNeedPrimers: "Inserisci sequenze valide Forward e Reverse (A/C/G/T/Y/R, ≥10 nt).",
+    insilicoErrNoProduct: "Nessun prodotto PCR trovato nella finestra. Prova ad ampliare la finestra (±bp), i mismatch, il build o la modalità bisolfito.",
+    insilicoOligoOnlyNote: "Nessuna posizione inserita; mostrati QC termodinamico e link di specificità.",
+    insilicoCardProduct: "Amplicone previsto",
+    insilicoCardTm: "Tm amplicone / Ta cons.",
+    insilicoCardTargetCov: "Copertura target / dist.",
+    insilicoCardDomain: "Dominio / SNP",
+    insilicoCovered: "Coperto",
+    insilicoNotCovered: "Fuori amplicone",
+    insilicoProbeHit: "Sonda legata nell'amplicone",
+    insilicoProbeMiss: "La sonda non lega dentro l'amplicone",
+    insilicoProbeOverlapPri: "La sonda si sovrappone a un primer",
+    insilicoSwappedNote: "L'orientamento Forward/Reverse è stato adattato automaticamente al filamento di riferimento.",
+    insilicoTailNote: "Rilevata coda 5' non appaiata di {n} bp (es. M13) sul primer {dir}.",
+    insilicoMmNote: "Il primer {dir} ha {n} mismatch",
+    insilicoProductsHeading: "Prodotti PCR previsti",
+    insilicoTabMelt: "Curva di fusione (F(T) / -dF/dT)",
+    insilicoTabMap: "Schema amplicone e legame",
+    insilicoTabSeq: "Sequenza annotata amplicone",
+    insilicoTabQc: "Termodinamica e QC oligo",
+    insilicoRecTa: "Ta cons.",
+    insilicoMismatchLbl: "Mismatch",
+    insilicoBindingLbl: "Sito di legame"
+  },
+  zh: {
+    modeInsilico: "电子PCR / 引物验证",
+    insilicoDesc: "输入已有的 Forward / Reverse 引物序列、可选探针序列以及目标坐标/变异/基因（或 FASTA 序列），即可模拟预测扩增区域、产物长度、Tm、二聚体、常见 SNP 重叠以及预测熔解曲线（HRM / MS-HRM）。",
+    insilicoExampleHint: "点击以下示例（Sanger / TaqMan探针 / HRM / 亚硫酸氢盐 / 离线FASTA）快速体验:",
+    insilicoFwdLbl: "上游引物 Forward (5'→3')",
+    insilicoRevLbl: "下游引物 Reverse (5'→3')",
+    insilicoProbeLbl: "探针序列 (5'→3', 可选)",
+    insilicoProbePlaceholder: "可选: TaqMan / MGB 探针序列 (5'→3')",
+    insilicoProbeChemLbl: "探针 Tm 计算方式",
+    insilicoTargetLbl: "目标 Position / 变异 / 基因 / FASTA 序列（可选；留空则仅执行引物探针 QC）",
+    insilicoTargetPlaceholder: "例如: TP53:c.524G>A, rs1228544607, chr17:7675088, MGMT promoter 或参考 FASTA 序列",
+    insilicoWindowLbl: "搜索窗口 (±bp)",
+    insilicoMaxMmLbl: "允许错配数/引物",
+    insilicoBisulfiteLbl: "亚硫酸氢盐转化模板",
+    insilicoBisulfiteHint: "验证甲基化引物",
+    insilicoRunBtn: "预测扩增区域・Tm・熔解曲线",
+    insilicoSimulating: "正在模拟电子PCR与熔解曲线...",
+    insilicoErrNeedPrimers: "请输入有效的 Forward 和 Reverse 引物序列（A/C/G/T/Y/R，≥10 nt）。",
+    insilicoErrNoProduct: "在搜索范围内未检测到扩增产物。请尝试扩大搜索窗口 (±bp)、放宽错配数、切换参考基因组版本或开启亚硫酸氢盐模式。",
+    insilicoOligoOnlyNote: "未输入目标位点/模板，仅展示引物与探针的热力学 QC 及外部特异性验证链接。",
+    insilicoCardProduct: "预测扩增产物",
+    insilicoCardTm: "产物 Tm / 推荐退火 Ta",
+    insilicoCardTargetCov: "目标覆盖 / 距离",
+    insilicoCardDomain: "熔解域 / 常见SNP",
+    insilicoCovered: "已覆盖",
+    insilicoNotCovered: "产物外",
+    insilicoProbeHit: "探针结合于产物内",
+    insilicoProbeMiss: "探针未能在扩增子内部结合",
+    insilicoProbeOverlapPri: "探针与引物结合区存在重叠",
+    insilicoSwappedNote: "输入的上下游引物方向与参考链相反，已自动按正确扩增方向匹配。",
+    insilicoTailNote: "检测到 {dir} 引物 5' 端含有 {n} bp 非互补接头（如 M13 标签）。",
+    insilicoMmNote: "{dir} 引物存在 {n} 个碱基错配",
+    insilicoProductsHeading: "预测扩增产物列表",
+    insilicoTabMelt: "预测熔解曲线 (F(T) / -dF/dT)",
+    insilicoTabMap: "扩增区域与结合位置图",
+    insilicoTabSeq: "带注释扩增子序列",
+    insilicoTabQc: "引物/探针热力学与结合 QC",
+    insilicoRecTa: "推荐 Ta",
+    insilicoMismatchLbl: "错配数",
+    insilicoBindingLbl: "结合位点"
+  },
+  ko: {
+    modeInsilico: "인실리코 PCR / 검증",
+    insilicoDesc: "보유 중인 Forward / Reverse 프라이머 서열, 선택적 프로브 서열, 대상 좌표/변이/유전자(또는 FASTA 서열)를 입력하여 증폭 영역, 산물 길이, Tm, 다이머, 공통 SNP 중복, 예측 융해 곡선(HRM / MS-HRM)을 추정합니다.",
+    insilicoExampleHint: "예시(Sanger / TaqMan 프로브 / HRM / 바이설파이트 / 오프라인 FASTA)를 클릭해 보세요:",
+    insilicoFwdLbl: "Forward 프라이머 서열 (5'→3')",
+    insilicoRevLbl: "Reverse 프라이머 서열 (5'→3')",
+    insilicoProbeLbl: "프로브 서열 (5'→3', 선택)",
+    insilicoProbePlaceholder: "선택: TaqMan / MGB 프로브 서열 (5'→3')",
+    insilicoProbeChemLbl: "프로브 Tm 계산 방식",
+    insilicoTargetLbl: "대상 Position / 변이 / 유전자 / FASTA 서열 (선택; 비워 두면 올리고 QC만 실행)",
+    insilicoTargetPlaceholder: "예: TP53:c.524G>A, rs1228544607, chr17:7675088, MGMT promoter 또는 참조 FASTA 서열",
+    insilicoWindowLbl: "탐색 범위 (±bp)",
+    insilicoMaxMmLbl: "허용 불일치 수/primer",
+    insilicoBisulfiteLbl: "바이설파이트 변환 DNA",
+    insilicoBisulfiteHint: "메틸화 프라이머 검증",
+    insilicoRunBtn: "증폭 영역・Tm・융해 곡선 추정",
+    insilicoSimulating: "인실리코 PCR 및 융해 곡선 계산 중...",
+    insilicoErrNeedPrimers: "유효한 Forward 및 Reverse 프라이머 서열(A/C/G/T/Y/R, 10 nt 이상)을 입력해 주세요.",
+    insilicoErrNoProduct: "탐색 범위 내에서 증폭 산물을 찾지 못했습니다. 탐색 범위(±bp) 확대, 불일치 허용 증가, 유전체 빌드 또는 바이설파이트 옵션을 확인하세요.",
+    insilicoOligoOnlyNote: "대상 위치/서열이 입력되지 않아 프라이머·프로브 열역학 QC와 외부 특이성 검증 링크를 표시합니다.",
+    insilicoCardProduct: "예측 증폭 산물",
+    insilicoCardTm: "산물 Tm / 권장 Ta",
+    insilicoCardTargetCov: "타겟 포함 / 거리",
+    insilicoCardDomain: "융해 도메인 / SNP",
+    insilicoCovered: "포함됨",
+    insilicoNotCovered: "산물 외부",
+    insilicoProbeHit: "프로브 산물 내 결합 확인",
+    insilicoProbeMiss: "프로브가 앰플리콘 내부에 결합하지 않았습니다",
+    insilicoProbeOverlapPri: "프로브가 프라이머 결합 부위와 겹칩니다",
+    insilicoSwappedNote: "입력된 Forward/Reverse 방향이 참조 가닥과 반대여서 올바른 증폭 방향으로 자동 정렬했습니다.",
+    insilicoTailNote: "{dir} 프라이머 5' 말단에 {n} bp 비결합 테일(M13 태그 등)이 감지되었습니다.",
+    insilicoMmNote: "{dir} 프라이머에 {n}개 염기 불일치",
+    insilicoProductsHeading: "예측된 PCR 증폭 산물",
+    insilicoTabMelt: "예측 융해 곡선 (F(T) / -dF/dT)",
+    insilicoTabMap: "증폭 영역 및 결합 위치도",
+    insilicoTabSeq: "주석 앰플리콘 서열",
+    insilicoTabQc: "올리고 열역학 · 결합 QC",
+    insilicoRecTa: "권장 Ta",
+    insilicoMismatchLbl: "불일치",
+    insilicoBindingLbl: "결합 부위"
+  }
+};
+
+for (const [lang, ext] of Object.entries(INSILICO_I18N)) {
+  if (!I18N[lang]) continue;
+  Object.assign(I18N[lang], ext);
+}
+
+const LAYOUT_I18N = {
+  ja: {
+    navGroupSanger: "Sanger シーケンス",
+    navGroupSpecial: "専門アッセイ設計",
+    navGroupVerify: "既存オリゴ検証",
+    navGlobalSettings: "共通設定",
+    formatsBtnLbl: "入力形式 (13種)",
+    appSubtitle: "HGVS・rsID・SPDI・VCF・ClinVar・エクソン・プロモーター・FASTAから、Sanger / メチル化 / HRM / TaqMan / dPCRプライマー＆プローブをブラウザ単体で設計・検証します。"
+  },
+  en: {
+    navGroupSanger: "Sanger sequencing",
+    navGroupSpecial: "Specialized assays",
+    navGroupVerify: "Oligo verification",
+    navGlobalSettings: "Global settings",
+    formatsBtnLbl: "Input formats (13)",
+    appSubtitle: "Design & verify Sanger, Bisulfite Methylation (BSP/MSP/MS-HRM), HRM, TaqMan SNP & dPCR primers and probes directly in your browser."
+  },
+  de: {
+    navGroupSanger: "Sanger-Sequenzierung",
+    navGroupSpecial: "Spezial-Assays",
+    navGroupVerify: "Oligo-Verifikation",
+    navGlobalSettings: "Allgemeine Einstellungen",
+    formatsBtnLbl: "Eingabeformate (13)",
+    appSubtitle: "Entwerfen & prüfen Sie Sanger-, Bisulfit-Methylierungs- (BSP/MSP/MS-HRM), HRM-, TaqMan-SNP- und dPCR-Primer & -Sonden direkt im Browser."
+  },
+  es: {
+    navGroupSanger: "Secuenciación Sanger",
+    navGroupSpecial: "Ensayos especializados",
+    navGroupVerify: "Verificación de oligos",
+    navGlobalSettings: "Configuración global",
+    formatsBtnLbl: "Formatos (13)",
+    appSubtitle: "Diseñe y verifique primers y sondas para Sanger, metilación (BSP/MSP/MS-HRM), HRM, TaqMan SNP y dPCR directamente en su navegador."
+  },
+  it: {
+    navGroupSanger: "Sequenziamento Sanger",
+    navGroupSpecial: "Saggi specializzati",
+    navGroupVerify: "Verifica oligo",
+    navGlobalSettings: "Impostazioni globali",
+    formatsBtnLbl: "Formati (13)",
+    appSubtitle: "Progetta e verifica primer e sonde per Sanger, metilazione (BSP/MSP/MS-HRM), HRM, TaqMan SNP e dPCR direttamente nel browser."
+  },
+  zh: {
+    navGroupSanger: "Sanger 测序",
+    navGroupSpecial: "专项检测设计",
+    navGroupVerify: "已有引物验证",
+    navGlobalSettings: "全局设置",
+    formatsBtnLbl: "输入格式 (13种)",
+    appSubtitle: "在浏览器本地一站式设计与验证 Sanger、甲基化 (BSP/MSP/MS-HRM)、HRM、TaqMan SNP 与 dPCR 引物及探针。"
+  },
+  ko: {
+    navGroupSanger: "Sanger 시퀀싱",
+    navGroupSpecial: "전문 어세이 설계",
+    navGroupVerify: "기존 올리고 검증",
+    navGlobalSettings: "공통 설정",
+    formatsBtnLbl: "입력 형식 (13종)",
+    appSubtitle: "브라우저에서 Sanger, 메틸화 (BSP/MSP/MS-HRM), HRM, TaqMan SNP 및 dPCR 프라이머·프로브를 한 번에 설계하고 검증합니다."
+  }
+};
+
+for (const [lang, ext] of Object.entries(LAYOUT_I18N)) {
   if (!I18N[lang]) continue;
   Object.assign(I18N[lang], ext);
 }
@@ -6348,6 +6910,340 @@ function designDpcrCnvAssay(target, cfg, tFn) {
   };
 }
 
+/* ============================================================================
+ * 5E. IN-SILICO PCR / PRIMER & PROBE SIMULATOR ENGINE
+ * ========================================================================== */
+const IUPAC_SETS = {
+  A: "A", C: "C", G: "G", T: "T",
+  R: "AG", Y: "CT", S: "GC", W: "AT", K: "GT", M: "AC",
+  B: "CGT", D: "AGT", H: "ACT", V: "ACG", N: "ACGT"
+};
+
+function cleanOligoInput(raw) {
+  return String(raw || "")
+    .replace(/5['′]?-?|-?3['′]?/gi, "")
+    .replace(/[\s\-0-9]/g, "")
+    .toUpperCase();
+}
+
+function isValidOligo(seq) {
+  return seq.length >= 10 && /^[ACGTYRWSKMDHVBN]+$/.test(seq);
+}
+
+function iupacMatches(oligoBase, tmplBase) {
+  const allowed = IUPAC_SETS[oligoBase] || oligoBase;
+  return allowed.includes(tmplBase) || tmplBase === "N";
+}
+
+function reverseComplementIupac(seq) {
+  const map = {
+    A:"T", T:"A", C:"G", G:"C", R:"Y", Y:"R", S:"S", W:"W",
+    K:"M", M:"K", B:"V", V:"B", D:"H", H:"D", N:"N"
+  };
+  let out = "";
+  for (let i = seq.length - 1; i >= 0; i--) out += map[seq[i]] || "N";
+  return out;
+}
+
+function findOligoBindingsOnTemplate(templateSeq, oligoSeq, maxMm = 1, allowTail = true) {
+  const tmpl = templateSeq.toUpperCase();
+  const n = tmpl.length;
+  const L = oligoSeq.length;
+  const hits = [];
+
+  const scanExactLen = (query, strand, tailLen) => {
+    const qLen = query.length;
+    if (qLen < 12 || qLen > n) return;
+    for (let i = 0; i <= n - qLen; i++) {
+      let mm = 0;
+      const mmPos = [];
+      for (let k = 0; k < qLen; k++) {
+        if (!iupacMatches(query[k], tmpl[i + k])) {
+          mm++;
+          mmPos.push(k);
+          if (mm > maxMm) break;
+        }
+      }
+      if (mm <= maxMm) {
+        hits.push({
+          strand,
+          start0: i,
+          end0: i + qLen - 1,
+          boundLen: qLen,
+          tailLen,
+          mismatches: mm,
+          mismatchPositions: mmPos,
+          boundTemplate: tmpl.slice(i, i + qLen)
+        });
+      }
+    }
+  };
+
+  // 1. Full-length search on + and - strands
+  scanExactLen(oligoSeq, "+", 0);
+  scanExactLen(reverseComplementIupac(oligoSeq), "-", 0);
+
+  // 2. If no full-length hit and oligo is long enough (e.g. M13-tailed primer), try 3'-end core match
+  if (!hits.length && allowTail && L >= 24) {
+    for (const coreLen of [22, 20, 18, 16]) {
+      if (coreLen >= L) continue;
+      const tailLen = L - coreLen;
+      const core3p = oligoSeq.slice(tailLen);
+      scanExactLen(core3p, "+", tailLen);
+      scanExactLen(reverseComplementIupac(core3p), "-", tailLen);
+      if (hits.length) break;
+    }
+  }
+
+  hits.sort((a, b) => a.mismatches - b.mismatches || a.tailLen - b.tailLen);
+  return hits;
+}
+
+function analyzeSingleOligo(seq, isProbe = false, chemistry = "mgb") {
+  const cleanThermo = seq.replace(/Y/g, "T").replace(/R/g, "A").replace(/[^ACGT]/g, "A");
+  const gc = Number(calcGcPercent(cleanThermo).toFixed(1));
+  const hpTm = calcHairpinTm(cleanThermo);
+  const hdTm = calcDimerTm(cleanThermo, cleanThermo);
+  let cCnt = 0, gCnt = 0;
+  for (let i = 0; i < cleanThermo.length; i++) {
+    if (cleanThermo[i] === "C") cCnt++;
+    else if (cleanThermo[i] === "G") gCnt++;
+  }
+  if (isProbe) {
+    const tmObj = calcEffectiveProbeTm(cleanThermo, chemistry);
+    return {
+      seq, cleanThermo, len: seq.length, gc,
+      effTm: tmObj.effTm, dnaTm: tmObj.dnaTm, mgbBonus: tmObj.mgbBonus,
+      has5pG: seq[0] === "G", cCnt, gCnt,
+      hairpinTm: hpTm, homodimerTm: hdTm
+    };
+  }
+  const tm = Number(calcTmDegenerate(seq).toFixed(2));
+  return {
+    seq, cleanThermo, len: seq.length, tm, gc,
+    endStability: calcEndStability(cleanThermo),
+    hairpinTm: hpTm, homodimerTm: hdTm
+  };
+}
+
+function simulateInsilicoPcr(fwdRaw, revRaw, probeRaw, target, opts, tFn) {
+  const fwdSeq = cleanOligoInput(fwdRaw);
+  const revSeq = cleanOligoInput(revRaw);
+  const probeSeq = cleanOligoInput(probeRaw);
+
+  if (!isValidOligo(fwdSeq) || !isValidOligo(revSeq)) {
+    return { error: tFn("insilicoErrNeedPrimers"), warnings: [], products: [] };
+  }
+
+  const warnings = [...(target?.warnings || [])];
+  const fwdInfo = analyzeSingleOligo(fwdSeq, false);
+  const revInfo = analyzeSingleOligo(revSeq, false);
+  const tmDiff = Number(Math.abs(fwdInfo.tm - revInfo.tm).toFixed(2));
+  const heterodimerFR = calcDimerTm(fwdInfo.cleanThermo, revInfo.cleanThermo);
+  const recTa = Number((Math.round((Math.min(fwdInfo.tm, revInfo.tm) - 2.0) * 2) / 2).toFixed(1));
+
+  let probeInfo = null;
+  if (probeSeq && isValidOligo(probeSeq)) {
+    probeInfo = analyzeSingleOligo(probeSeq, true, opts.probeChem || "mgb");
+    probeInfo.hetFP = calcDimerTm(fwdInfo.cleanThermo, probeInfo.cleanThermo);
+    probeInfo.hetRP = calcDimerTm(revInfo.cleanThermo, probeInfo.cleanThermo);
+    probeInfo.deltaTmVsPri = Number((probeInfo.effTm - Math.max(fwdInfo.tm, revInfo.tm)).toFixed(2));
+  }
+
+  const oligoSummary = { fwdInfo, revInfo, tmDiff, heterodimerFR, recTa, probeInfo };
+
+  if (!target) {
+    warnings.push(tFn("insilicoOligoOnlyNote"));
+    return { target: null, opts, oligoSummary, products: [], warnings, error: null };
+  }
+
+  const maxMm = opts.maxMm ?? 1;
+  const bisulfite = Boolean(opts.bisulfite);
+  const bisStrand = opts.bisStrand || "+";
+
+  let workSeqs = [{ label: "genomic", seq: target.templateSeq.toUpperCase() }];
+  let bisCtx = null;
+  if (bisulfite) {
+    bisCtx = buildBisulfiteWorkingContext(target, bisStrand);
+    workSeqs = [
+      { label: "methylated", seq: bisCtx.conv.methSeq },
+      { label: "unmethylated", seq: bisCtx.conv.unmethSeq }
+    ];
+  }
+
+  const rawProducts = [];
+  const seenKey = new Set();
+
+  for (const ws of workSeqs) {
+    const fHits = findOligoBindingsOnTemplate(ws.seq, fwdSeq, maxMm, true);
+    const rHits = findOligoBindingsOnTemplate(ws.seq, revSeq, maxMm, true);
+
+    const tryOrient = (leftHits, rightHits, swapped) => {
+      for (const lh of leftHits.filter(h => h.strand === "+")) {
+        for (const rh of rightHits.filter(h => h.strand === "-")) {
+          if (rh.end0 <= lh.start0 + 25) continue;
+          const prodLen = rh.end0 - lh.start0 + 1;
+          if (prodLen < 35 || prodLen > 4000) continue;
+          const k = `${lh.start0}-${rh.end0}`;
+          if (seenKey.has(k)) continue;
+          seenKey.add(k);
+          rawProducts.push({
+            lh, rh, swapped, prodLen,
+            bisState: ws.label,
+            ampliconSeq: ws.seq.slice(lh.start0, rh.end0 + 1),
+            totalMm: lh.mismatches + rh.mismatches
+          });
+        }
+      }
+    };
+
+    tryOrient(fHits, rHits, false);
+    tryOrient(rHits, fHits, true);
+  }
+
+  rawProducts.sort((a, b) => a.totalMm - b.totalMm || a.prodLen - b.prodLen);
+
+  const products = rawProducts.slice(0, 10).map((rp, idx) => {
+    const seqLen = target.templateSeq.length;
+    const [fGs, fGe] = bisulfite
+      ? workSpanToGenomic(rp.lh.start0, rp.lh.end0, seqLen, target.templateStart, bisStrand)
+      : [target.templateStart + rp.lh.start0, target.templateStart + rp.lh.end0];
+    const [rGs, rGe] = bisulfite
+      ? workSpanToGenomic(rp.rh.start0, rp.rh.end0, seqLen, target.templateStart, bisStrand)
+      : [target.templateStart + rp.rh.start0, target.templateStart + rp.rh.end0];
+
+    const ampStart = Math.min(fGs, rGs);
+    const ampEnd = Math.max(fGe, rGe);
+    const leftSeq = rp.swapped ? revSeq : fwdSeq;
+    const rightSeq = rp.swapped ? fwdSeq : revSeq;
+    const leftInfo = rp.swapped ? revInfo : fwdInfo;
+    const rightInfo = rp.swapped ? fwdInfo : revInfo;
+
+    const coversTarget = ampStart <= target.targetStart && ampEnd >= target.targetEnd;
+    const distFwdToTarget = coversTarget ? Math.max(0, target.targetStart - (ampStart + rp.lh.boundLen)) : null;
+    const distTargetToRev = coversTarget ? Math.max(0, (ampEnd - rp.rh.boundLen) - target.targetEnd) : null;
+
+    const ampliconGc = Number(calcGcPercent(rp.ampliconSeq).toFixed(1));
+    const domain = analyzeMeltDomains(rp.ampliconSeq);
+    const wtTm = calcAmpliconTm(rp.ampliconSeq);
+
+    // Optional variant / HRM melt evaluation (non-bisulfite)
+    let actualRef = null, altPlus = null, mutTm = null, deltaTm = 0, snpClass = null, altSubs = [];
+    if (!bisulfite && coversTarget && target.targetEnd - target.targetStart + 1 <= 10) {
+      const relS = target.targetStart - ampStart;
+      const relE = target.targetEnd - ampStart + 1;
+      actualRef = rp.ampliconSeq.slice(relS, relE);
+      altPlus = orientAltAlleleToPlus(target, actualRef);
+      snpClass = classifySnpMeltClass(actualRef, altPlus);
+      if (altPlus) {
+        const mutAmp = rp.ampliconSeq.slice(0, relS) + altPlus + rp.ampliconSeq.slice(relE);
+        mutTm = calcAmpliconTm(mutAmp);
+        deltaTm = Number(Math.abs(wtTm - mutTm).toFixed(2));
+      }
+      if (target.targetStart === target.targetEnd) {
+        altSubs = computeAltSubstitutionTms(target, { fwdStart: ampStart, ampliconSeq: rp.ampliconSeq, wtTm }, altPlus);
+      }
+    }
+
+    // Bisulfite 0% vs 100% melt evaluation
+    let tmUnmeth = null, tmMeth = null, deltaTmMeth = 0, ampliconCpgCount = 0, cpgCoords = [];
+    if (bisulfite && bisCtx) {
+      const innerU = bisCtx.conv.unmethSeq.slice(rp.lh.end0 + 1, rp.rh.start0);
+      const innerM = bisCtx.conv.methSeq.slice(rp.lh.end0 + 1, rp.rh.start0);
+      const amp0 = leftSeq.slice(rp.lh.tailLen) + innerU + reverseComplementIupac(rightSeq.slice(rp.rh.tailLen));
+      const amp100 = leftSeq.slice(rp.lh.tailLen) + innerM + reverseComplementIupac(rightSeq.slice(rp.rh.tailLen));
+      tmUnmeth = calcAmpliconTm(amp0.replace(/Y/g, "T").replace(/R/g, "A"));
+      tmMeth = calcAmpliconTm(amp100.replace(/Y/g, "C").replace(/R/g, "G"));
+      deltaTmMeth = Number((tmMeth - tmUnmeth).toFixed(2));
+      for (const ci of bisCtx.cpgSitesWork0) {
+        if (ci > rp.lh.end0 && ci + 1 < rp.rh.start0) {
+          const [gs, ge] = workSpanToGenomic(ci, ci + 1, seqLen, target.templateStart, bisStrand);
+          cpgCoords.push({ workIdx0: ci, genomicStart: gs, genomicEnd: ge });
+        }
+      }
+      ampliconCpgCount = cpgCoords.length;
+    }
+
+    // Optional probe binding inside the amplicon
+    let probeBinding = null;
+    if (probeInfo) {
+      const pHits = findOligoBindingsOnTemplate(rp.ampliconSeq, probeSeq, Math.max(maxMm, 1), false);
+      if (pHits.length) {
+        const ph = pHits[0];
+        const [pGs, pGe] = bisulfite
+          ? workSpanToGenomic(rp.lh.start0 + ph.start0, rp.lh.start0 + ph.end0, seqLen, target.templateStart, bisStrand)
+          : [ampStart + ph.start0, ampStart + ph.end0];
+        const overlapsPri = ph.start0 < rp.lh.boundLen || ph.end0 >= rp.ampliconSeq.length - rp.rh.boundLen;
+        const coversTargetSnp = coversTarget && pGs <= target.targetStart && pGe >= target.targetEnd;
+        const snpIdxInProbe = coversTargetSnp
+          ? (ph.strand === "+" ? target.targetStart - pGs : pGe - target.targetEnd)
+          : -1;
+        probeBinding = {
+          bound: true, strand: ph.strand,
+          start: pGs, end: pGe, relS0: ph.start0, relE0: ph.end0,
+          mismatches: ph.mismatches, overlapsPri, coversTargetSnp, snpIdxInProbe
+        };
+      } else {
+        probeBinding = { bound: false };
+      }
+    }
+
+    // Common SNP overlaps
+    const otherSnps = (target.commonSnps || []).filter(
+      s => !(s.start <= target.targetEnd && s.end >= target.targetStart)
+    );
+    const ampSnps = otherSnps.filter(s => s.end >= ampStart && s.start <= ampEnd);
+    const priSnps = otherSnps.filter(
+      s => (s.end >= fGs && s.start <= fGe) || (s.end >= rGs && s.start <= rGe)
+    );
+
+    const qcFlags = [];
+    if (rp.swapped) qcFlags.push(tFn("insilicoSwappedNote"));
+    if (rp.lh.tailLen > 0) qcFlags.push(tFn("insilicoTailNote", { dir: "Fwd", n: rp.lh.tailLen }));
+    if (rp.rh.tailLen > 0) qcFlags.push(tFn("insilicoTailNote", { dir: "Rev", n: rp.rh.tailLen }));
+    if (rp.lh.mismatches > 0) qcFlags.push(tFn("insilicoMmNote", { dir: "Fwd", n: rp.lh.mismatches }));
+    if (rp.rh.mismatches > 0) qcFlags.push(tFn("insilicoMmNote", { dir: "Rev", n: rp.rh.mismatches }));
+    if (!domain.singleDomain) qcFlags.push(tFn("hrmWarnMultiDomain", { s: domain.gcSpread }));
+    for (const s of priSnps) qcFlags.push(tFn("warnSnpBind", { dir: s.start <= fGe ? "Fwd" : "Rev", rs: s.rsid }));
+    if (probeBinding && !probeBinding.bound) qcFlags.push(tFn("insilicoProbeMiss"));
+    if (probeBinding?.overlapsPri) qcFlags.push(tFn("insilicoProbeOverlapPri"));
+    if (probeInfo?.has5pG) qcFlags.push(tFn("probeWarn5pG"));
+
+    return {
+      rank: idx + 1,
+      swapped: rp.swapped,
+      bisulfite, bisStrand, bisState: rp.bisState,
+      fwdSeq: leftSeq, revSeq: rightSeq,
+      fwdStart: fGs, fwdEnd: fGe, revStart: rGs, revEnd: rGe,
+      fwdWorkS0: rp.lh.start0, fwdWorkE0: rp.lh.end0,
+      revWorkS0: rp.rh.start0, revWorkE0: rp.rh.end0,
+      fwdLen: rp.lh.boundLen, revLen: rp.rh.boundLen,
+      fwdTailLen: rp.lh.tailLen, revTailLen: rp.rh.tailLen,
+      fwdMm: rp.lh.mismatches, revMm: rp.rh.mismatches,
+      fwdTm: leftInfo.tm, revTm: rightInfo.tm,
+      fwdGc: leftInfo.gc, revGc: rightInfo.gc,
+      ampStart, ampEnd,
+      productSize: rp.prodLen,
+      ampliconSeq: rp.ampliconSeq,
+      ampliconGc,
+      wtTm, mutTm, deltaTm, snpClass, actualRef, altPlus, altSubs,
+      domain,
+      coversTarget, distFwdToTarget, distTargetToRev,
+      tmUnmeth, tmMeth, deltaTmMeth, ampliconCpgCount, cpgCoords,
+      probeBinding,
+      overlappingSnps: ampSnps,
+      priSnps,
+      qcFlags,
+      qcStatus: qcFlags.length ? "WARN" : "PASS"
+    };
+  });
+
+  return {
+    target, opts, bisCtx, oligoSummary, products, warnings,
+    error: products.length ? null : tFn("insilicoErrNoProduct")
+  };
+}
+
 // Export core symbols when loaded in Node.js for automated testing
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
@@ -6361,7 +7257,8 @@ if (typeof module !== "undefined" && module.exports) {
     estimateMgbBonus, calcEffectiveProbeTm, designSnpProbeAssay, designDpcrCnvAssay,
     renderProbeAssaySvg, formatProbeAlignment, buildProbeOrderCsv,
     calcAmpliconTm, analyzeMeltDomains, classifySnpMeltClass,
-    renderMeltCurveSvg, computeAltSubstitutionTms, designHrmPrimers
+    renderMeltCurveSvg, computeAltSubstitutionTms, designHrmPrimers,
+    cleanOligoInput, findOligoBindingsOnTemplate, simulateInsilicoPcr
   };
 }
 
@@ -6421,8 +7318,43 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     hrmError: null,
     hrmSelectedRank: 0,
     hrmShowAltSubs: false,
-    hrmShowAltHets: false
+    hrmShowAltHets: false,
+    isProbeChem: "mgb",
+    isBisStrand: "+",
+    isResult: null,
+    isError: null,
+    isSelectedIdx: 0,
+    isShowAltSubs: false,
+    isShowAltHets: false
   };
+
+  const INSILICO_EXAMPLES = [
+    {
+      label: "TP53:c.524G>A (Sanger)",
+      fwd: "TAGGGCACCACCACACTATG", rev: "TTTCTTTGCTGCCGTCTTCC", probe: "",
+      target: "TP53:c.524G>A", bis: false, chem: "mgb"
+    },
+    {
+      label: "rs1228544607 (TaqMan Probe)",
+      fwd: "CCTTACCTTGGAAGTGGAC", rev: "CTGTGACAGGATGGAAGAC", probe: "CACCCTGGCTTTCAAC",
+      target: "rs1228544607", bis: false, chem: "mgb"
+    },
+    {
+      label: "TP53:c.524G>A (HRM 83 bp)",
+      fwd: "CTCACCATCGCTATCTGAG", rev: "CATGGCCATCTACAAGCA", probe: "",
+      target: "TP53:c.524G>A", bis: false, chem: "mgb"
+    },
+    {
+      label: "MGMT promoter (Bisulfite BSP)",
+      fwd: "TTTTTGATAGGGTTTTTGTTGGTTT", rev: "AAACTCTATACCTTAATTTACCAAATAACC", probe: "",
+      target: "MGMT promoter", bis: true, chem: "mgb"
+    },
+    {
+      label: "Demo FASTA + Probe (Offline)",
+      fwd: "TAATCTACTGGGACGGAACA", rev: "GAGATTCTCTTCCTCTGTGC", probe: "ACAAACACGCACCTC",
+      target: document.getElementById("rawSeqInput").value, bis: false, chem: "mgb"
+    }
+  ];
 
   const HRM_EXAMPLES = [
     { label: "TP53:c.524G>A", value: "TP53:c.524G>A" },
@@ -6513,12 +7445,349 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     updateMethFormatPreview();
     updateProbeFormatPreview();
     updateHrmFormatPreview();
+    updateInsilicoFormatPreview();
+    syncTopHeader();
     if (state.singleResult || state.singleError) renderSingleArea();
     if (state.batchItems.length) renderBatchArea();
     if (state.rawResult || state.rawError) renderRawArea();
     if (state.methResult || state.methError) renderMethArea();
     if (state.hrmResult || state.hrmError) renderHrmArea();
     if (state.probeResult || state.probeError) renderProbeArea();
+    if (state.isResult || state.isError) renderInsilicoArea();
+  }
+
+  function updateInsilicoFormatPreview() {
+    const el = document.getElementById("isFormatPreview");
+    const q = document.getElementById("isTargetQuery").value.trim();
+    if (!q) { el.textContent = ""; return; }
+    const p = parseSingleInput(q);
+    const dict = I18N[state.lang] || I18N.en;
+    if (p.fmt === "unknown") {
+      el.innerHTML = `<span style="color:var(--orange)">${escapeHtml(t("unknownFormatHint"))}</span>`;
+    } else {
+      el.innerHTML = `${escapeHtml(t("detectedFormat"))}: <strong>${escapeHtml(dict.fmtNames[p.fmt] || p.fmt)}</strong> ｜ <code>${escapeHtml(p.normalized)}</code>`;
+    }
+  }
+
+  function renderInsilicoArea() {
+    const out = document.getElementById("insilicoOutput");
+    if (state.isError) {
+      out.innerHTML = `<div class="alert alert-err">❌ ${escapeHtml(state.isError)}</div>`;
+      return;
+    }
+    const res = state.isResult;
+    if (!res) { out.innerHTML = ""; return; }
+
+    const dict = I18N[state.lang] || I18N.en;
+    const { oligoSummary: os, target, products } = res;
+    let html = "";
+
+    if (!os) {
+      out.innerHTML = `<div class="alert alert-err">❌ ${escapeHtml(res.error || t("insilicoErrNeedPrimers"))}</div>`;
+      return;
+    }
+
+    for (const w of res.warnings || []) html += `<div class="alert alert-warn">⚠️ ${escapeHtml(w)}</div>`;
+
+    // Always render Oligo QC cards if oligo-only or no products found
+    const renderOligoCards = (prod) => {
+      const fTm = os.fwdInfo.tm, rTm = os.revInfo.tm;
+      let s = `<div class="primer-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="primer-title-fwd">${escapeHtml(t("fwdPrimerTitle"))}</div>
+          <div class="seq-box"><span>${escapeHtml(os.fwdInfo.seq)}</span><button type="button" class="btn btn-sm copy-btn" data-copy="${escapeHtml(os.fwdInfo.seq)}">${escapeHtml(t("copyBtn"))}</button></div>
+          <div class="mini-metrics">
+            <div><div class="ml">${escapeHtml(t("lenTmLbl"))}</div><div class="mv">${os.fwdInfo.len} nt · ${fTm.toFixed(1)}°C</div></div>
+            <div><div class="ml">${escapeHtml(t("gcLbl"))}</div><div class="mv">${os.fwdInfo.gc}%</div></div>
+            <div><div class="ml">${escapeHtml(t("insilicoMismatchLbl"))}</div><div class="mv">${prod ? `${prod.swapped ? prod.revMm : prod.fwdMm} MM` : "—"}</div></div>
+          </div>
+          <div class="caption" style="margin-bottom:0;">Hairpin: ${os.fwdInfo.hairpinTm}°C ｜ Homodimer: ${os.fwdInfo.homodimerTm}°C ｜ 3' ΔG: ${os.fwdInfo.endStability}</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="primer-title-rev">${escapeHtml(t("revPrimerTitle"))}</div>
+          <div class="seq-box"><span>${escapeHtml(os.revInfo.seq)}</span><button type="button" class="btn btn-sm copy-btn" data-copy="${escapeHtml(os.revInfo.seq)}">${escapeHtml(t("copyBtn"))}</button></div>
+          <div class="mini-metrics">
+            <div><div class="ml">${escapeHtml(t("lenTmLbl"))}</div><div class="mv">${os.revInfo.len} nt · ${rTm.toFixed(1)}°C</div></div>
+            <div><div class="ml">${escapeHtml(t("gcLbl"))}</div><div class="mv">${os.revInfo.gc}%</div></div>
+            <div><div class="ml">${escapeHtml(t("insilicoMismatchLbl"))}</div><div class="mv">${prod ? `${prod.swapped ? prod.fwdMm : prod.revMm} MM` : "—"}</div></div>
+          </div>
+          <div class="caption" style="margin-bottom:0;">Hairpin: ${os.revInfo.hairpinTm}°C ｜ Homodimer: ${os.revInfo.homodimerTm}°C ｜ 3' ΔG: ${os.revInfo.endStability}</div>
+        </div>
+      </div>`;
+
+      if (os.probeInfo) {
+        const pi = os.probeInfo;
+        const pb = prod?.probeBinding;
+        const pBadge = pb
+          ? (pb.bound
+            ? `<span class="badge badge-pass">✓ ${escapeHtml(t("insilicoProbeHit"))} (${pb.strand}, ${pb.mismatches} MM)</span>`
+            : `<span class="badge badge-err">✕ ${escapeHtml(t("insilicoProbeMiss"))}</span>`)
+          : "";
+        s += `<div class="card" style="margin-top:10px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>${escapeHtml(t("probeSingleCardTitle"))} (${res.opts.probeChem === "mgb" ? "MGB" : "BHQ/TAMRA"})</strong>
+            ${pBadge}
+          </div>
+          <div class="seq-box"><span>${escapeHtml(pi.seq)}</span><button type="button" class="btn btn-sm copy-btn" data-copy="${escapeHtml(pi.seq)}">${escapeHtml(t("copyBtn"))}</button></div>
+          <div class="mini-metrics">
+            <div><div class="ml">${escapeHtml(t("probeEffTmLbl"))}</div><div class="mv">${pi.effTm.toFixed(1)} °C</div></div>
+            <div><div class="ml">${escapeHtml(t("probeDnaTmLbl"))}</div><div class="mv">${pi.dnaTm.toFixed(1)} °C</div></div>
+            <div><div class="ml">${escapeHtml(t("probeColPMinusP"))}</div><div class="mv">${pi.deltaTmVsPri >= 0 ? "+" : ""}${pi.deltaTmVsPri.toFixed(1)} °C</div></div>
+          </div>
+          <div class="caption" style="margin-bottom:0;">
+            ${pi.len} nt ｜ GC: ${pi.gc}% (C:${pi.cCnt} / G:${pi.gCnt}) ｜ 5' base: ${pi.seq[0]} ｜ Hairpin: ${pi.hairpinTm}°C ｜ Het F/P: ${pi.hetFP}°C · R/P: ${pi.hetRP}°C
+            ${pb?.bound ? ` ｜ ${escapeHtml(t("insilicoBindingLbl"))}: ${escapeHtml(target.chrom)}:${pb.start.toLocaleString()}-${pb.end.toLocaleString()}` : ""}
+          </div>
+        </div>`;
+      }
+      return s;
+    };
+
+    const extUrls = buildExternalUrls(
+      target || { assembly: state.assembly, chrom: "chr1" },
+      { fwdSeq: os.fwdInfo.seq, revSeq: os.revInfo.seq, fwdStart: 1, revEnd: 100 }
+    );
+
+    if (res.error || !products.length) {
+      if (res.error) html += `<div class="alert alert-err">❌ ${escapeHtml(res.error)}</div>`;
+      html += renderOligoCards(null);
+      html += `<div class="caption">ΔTm: <strong>${os.tmDiff}°C</strong> ｜ Heterodimer F/R: <strong>${os.heterodimerFR}°C</strong> ｜ ${escapeHtml(t("insilicoRecTa"))}: <strong>${os.recTa}°C</strong></div>`;
+      html += `<div class="action-row">
+        <a class="btn btn-sm" href="${extUrls.ispcr}" target="_blank" rel="noopener">🔬 ${escapeHtml(t("btnUcscPcr"))}</a>
+        <a class="btn btn-sm" href="${extUrls.blast}" target="_blank" rel="noopener">🔍 ${escapeHtml(t("btnPrimerBlast"))}</a>
+      </div>`;
+      out.innerHTML = html;
+      out.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(btn.getAttribute("data-copy")); } catch {}
+          btn.textContent = t("copied");
+          setTimeout(() => { btn.textContent = t("copyBtn"); }, 1400);
+        });
+      });
+      return;
+    }
+
+    const idx = Math.min(state.isSelectedIdx, products.length - 1);
+    const prod = products[idx];
+
+    // KPI Summary Card
+    const ampCoord = `${target.chrom}:${prod.ampStart.toLocaleString()}-${prod.ampEnd.toLocaleString()}`;
+    const tmHeadline = prod.bisulfite
+      ? `0% ${prod.tmUnmeth.toFixed(1)}°C → 100% ${prod.tmMeth.toFixed(1)}°C`
+      : `${prod.wtTm.toFixed(2)} °C`;
+    const covHeadline = prod.coversTarget
+      ? `${t("insilicoCovered")} (+${prod.distFwdToTarget} / +${prod.distTargetToRev} bp)`
+      : t("insilicoNotCovered");
+
+    html += `<div class="card">
+      <div class="kpi-grid">
+        <div><div class="kpi-label">${escapeHtml(t("insilicoCardProduct"))}</div><div class="kpi-val">${prod.productSize} bp</div><div class="kpi-sub">${escapeHtml(ampCoord)} (GC ${prod.ampliconGc}%)</div></div>
+        <div><div class="kpi-label">${escapeHtml(t("insilicoCardTm"))}</div><div class="kpi-val">${escapeHtml(tmHeadline)}</div><div class="kpi-sub">${escapeHtml(t("insilicoRecTa"))}: ${os.recTa}°C · ΔTm ${os.tmDiff}°C</div></div>
+        <div><div class="kpi-label">${escapeHtml(t("insilicoCardTargetCov"))}</div><div class="kpi-val">${escapeHtml(covHeadline)}</div><div class="kpi-sub">${escapeHtml(target.displayLabel || target.query.slice(0, 28))} (${escapeHtml(target.assembly)})</div></div>
+        <div><div class="kpi-label">${escapeHtml(t("insilicoCardDomain"))}</div><div class="kpi-val">${escapeHtml(prod.domain.singleDomain ? t("hrmSingleDomain") : t("hrmMultiDomain"))}</div><div class="kpi-sub">GC span ${prod.domain.gcSpread}% · SNPs: ${prod.overlappingSnps.length}${prod.bisulfite ? ` · ${prod.ampliconCpgCount} CpGs` : ""}</div></div>
+      </div>
+    </div>`;
+
+    if (products.length > 1) {
+      html += `<h3 style="margin:10px 0 4px;">${escapeHtml(t("insilicoProductsHeading"))} (${products.length})</h3>`;
+      html += `<div class="table-wrap"><table><thead><tr>
+        <th>#</th><th>${escapeHtml(t("colQC"))}</th><th>${escapeHtml(t("colProd"))}</th><th>${escapeHtml(t("coordCard"))}</th>
+        <th>GC%</th><th>Amplicon Tm</th><th>MM (F/R)</th>
+      </tr></thead><tbody>`;
+      products.forEach((p, i) => {
+        const cls = p.qcStatus === "PASS" ? "badge-pass" : "badge-warn";
+        html += `<tr class="selectable ${i === idx ? "selected" : ""}" data-is-idx="${i}">
+          <td><strong>#${p.rank}</strong></td>
+          <td><span class="badge ${cls}">${p.qcStatus}</span></td>
+          <td>${p.productSize} bp</td>
+          <td class="mono">${escapeHtml(target.chrom)}:${p.ampStart.toLocaleString()}-${p.ampEnd.toLocaleString()}</td>
+          <td>${p.ampliconGc}%</td>
+          <td>${p.wtTm.toFixed(2)} °C</td>
+          <td>${p.fwdMm} / ${p.revMm}</td>
+        </tr>`;
+      });
+      html += `</tbody></table></div>`;
+    }
+
+    for (const fl of prod.qcFlags) html += `<div class="alert alert-warn">ℹ️ ${escapeHtml(fl)}</div>`;
+
+    html += renderOligoCards(prod);
+
+    // Action row
+    const prodUrls = buildExternalUrls(target, prod);
+    html += `<div class="action-row">`;
+    if (target.assembly !== "Custom") {
+      html += `
+        <a class="btn btn-sm" href="${prodUrls.ispcr}" target="_blank" rel="noopener">🔬 ${escapeHtml(t("btnUcscPcr"))}</a>
+        <a class="btn btn-sm" href="${prodUrls.blast}" target="_blank" rel="noopener">🔍 ${escapeHtml(t("btnPrimerBlast"))}</a>
+        <a class="btn btn-sm" href="${prodUrls.ucsc}" target="_blank" rel="noopener">🌐 ${escapeHtml(t("btnUcscBrowser"))}</a>
+      `;
+    }
+    html += `<button type="button" class="btn btn-sm btn-primary" id="dlIsFastaBtn">⬇️ ${escapeHtml(t("btnFastaDl"))}</button>`;
+    html += `</div>`;
+
+    // Build predicted melt curves
+    let curves = [];
+    let altSubControlsHtml = "";
+    let altSubTableHtml = "";
+
+    if (prod.bisulfite) {
+      curves = [
+        { label: `0% Unmethylated (${prod.tmUnmeth.toFixed(1)}°C)`, color: "#0969da", tm: prod.tmUnmeth },
+        { label: `50% Mix`, color: "#8250df", tm: prod.tmUnmeth, tm2: prod.tmMeth, isMix50: true, dashed: true },
+        { label: `100% Methylated (${prod.tmMeth.toFixed(1)}°C)`, color: "#cf222e", tm: prod.tmMeth }
+      ];
+    } else {
+      curves.push({
+        label: prod.actualRef ? `WT (${prod.actualRef}: ${prod.wtTm.toFixed(2)}°C)` : `Amplicon (${prod.wtTm.toFixed(2)}°C)`,
+        color: "#0969da", tm: prod.wtTm
+      });
+      if (prod.mutTm != null) {
+        curves.push({ label: `Het (${prod.actualRef}/${prod.altPlus})`, color: "#8250df", tm: prod.wtTm, tm2: prod.mutTm, isHet: true, dashed: true });
+        curves.push({ label: `MUT (${prod.actualRef}>${prod.altPlus}: ${prod.mutTm.toFixed(2)}°C)`, color: "#cf222e", tm: prod.mutTm });
+      }
+      if (prod.altSubs.length) {
+        if (state.isShowAltSubs) {
+          const altPalette = prod.mutTm != null ? ["#1a7f37", "#d97706", "#0e7490"] : ["#cf222e", "#1a7f37", "#d97706"];
+          let cIdx = 0;
+          for (const s of prod.altSubs) {
+            if (s.isPrimary && prod.mutTm != null) continue;
+            const col = altPalette[cIdx % altPalette.length];
+            cIdx++;
+            curves.push({ label: `${s.refBase}>${s.altBase} (${s.tm.toFixed(2)}°C)`, color: col, tm: s.tm });
+            if (state.isShowAltHets) {
+              curves.push({ label: `Het (${s.refBase}/${s.altBase})`, color: col, tm: prod.wtTm, tm2: s.tm, isHet: true, dashed: true });
+            }
+          }
+        }
+        altSubControlsHtml = `<div class="action-row" style="margin-top:0;margin-bottom:8px;">
+          <label class="toggle-row" style="margin:0;gap:6px;">
+            <input type="checkbox" id="isShowAltSubsChk" ${state.isShowAltSubs ? "checked" : ""}>
+            <span>${escapeHtml(t("hrmShowAltSubs"))}</span>
+          </label>
+          ${state.isShowAltSubs ? `<label class="toggle-row" style="margin:0;gap:6px;margin-left:12px;">
+            <input type="checkbox" id="isShowAltHetsChk" ${state.isShowAltHets ? "checked" : ""}>
+            <span>${escapeHtml(t("hrmShowAltHets"))}</span>
+          </label>` : ""}
+        </div>`;
+        if (state.isShowAltSubs) {
+          altSubTableHtml = `<div class="table-wrap" style="margin-top:10px;margin-bottom:0;"><table><thead><tr>
+            <th>${escapeHtml(t("hrmColSub"))}</th><th>${escapeHtml(t("hrmColClass"))}</th>
+            <th>${escapeHtml(t("hrmColSubTm"))}</th><th>${escapeHtml(t("hrmColSignedDelta"))}</th>
+          </tr></thead><tbody>` +
+          `<tr><td class="mono"><strong>WT (${escapeHtml(prod.actualRef)})</strong></td><td>Reference</td><td>${prod.wtTm.toFixed(2)} °C</td><td>0.00 °C</td></tr>` +
+          prod.altSubs.map(s => `<tr>
+            <td class="mono"><strong>${s.refBase} → ${s.altBase}</strong>${s.isPrimary ? ` <span class="badge badge-m">${escapeHtml(t("hrmTargetTag"))}</span>` : ""}</td>
+            <td>${escapeHtml(s.meltClass.label)}</td>
+            <td>${s.tm.toFixed(2)} °C</td>
+            <td><strong>${s.signedDelta >= 0 ? "+" : ""}${s.signedDelta.toFixed(2)} °C</strong></td>
+          </tr>`).join("") + `</tbody></table></div>`;
+        }
+      }
+    }
+
+    const meltSvg = renderMeltCurveSvg(curves);
+
+    // Schematic SVG & Annotated Sequence
+    let mapSvg = "";
+    let seqMap = "";
+    if (prod.bisulfite && res.bisCtx) {
+      const methResMock = { target, ctx: res.bisCtx, assay: "mshrm" };
+      mapSvg = renderMethylationSvg(methResMock, prod, dict);
+      seqMap = formatBisulfiteAlignment(methResMock, prod);
+    } else if (prod.probeBinding?.bound && os.probeInfo) {
+      const assayMock = {
+        ...prod,
+        chemistry: res.opts.probeChem || "mgb",
+        refDye: "5'-Dye", altDye: "", quencher: res.opts.probeChem === "mgb" ? "MGB" : "BHQ1",
+        probeStrand: prod.probeBinding.strand,
+        probeStart: prod.probeBinding.start, probeEnd: prod.probeBinding.end,
+        refProbeSeq: os.probeInfo.seq, altProbeSeq: null,
+        refProbeTm: { effTm: os.probeInfo.effTm, dnaTm: os.probeInfo.dnaTm }
+      };
+      mapSvg = renderProbeAssaySvg(target, assayMock, dict);
+      seqMap = formatProbeAlignment(target, assayMock);
+    } else {
+      mapSvg = renderAmpliconSvg(target, prod, dict);
+      seqMap = formatAnnotatedAmplicon(target, prod);
+    }
+
+    let snpTabHtml = `<div class="caption">${escapeHtml(t("noSnpsMsg"))}</div>`;
+    if (prod.overlappingSnps.length) {
+      snpTabHtml = `<div class="table-wrap"><table><thead><tr>
+        <th>rsID</th><th>${escapeHtml(t("coordLbl"))}</th><th>Ref / Alt</th><th>Max MAF</th><th>In Primer</th>
+      </tr></thead><tbody>` +
+      prod.overlappingSnps.map(s => `<tr>
+        <td class="mono">${escapeHtml(s.rsid)}</td>
+        <td class="mono">${escapeHtml(s.chrom)}:${s.start.toLocaleString()}</td>
+        <td class="mono">${escapeHtml(s.ref)} / ${escapeHtml(s.alts)}</td>
+        <td>${s.maxMaf != null ? s.maxMaf.toFixed(4) : "—"}</td>
+        <td>${prod.priSnps.includes(s) ? "⚠️" : "—"}</td>
+      </tr>`).join("") + `</tbody></table></div>`;
+    }
+
+    html += `
+      <div class="tabs">
+        <button type="button" class="active" data-tab="ismelt">${escapeHtml(t("insilicoTabMelt"))}</button>
+        <button type="button" data-tab="ismap">${escapeHtml(t("insilicoTabMap"))}</button>
+        <button type="button" data-tab="isseq">${escapeHtml(t("insilicoTabSeq"))}</button>
+        <button type="button" data-tab="isqc">${escapeHtml(t("insilicoTabQc"))} (${prod.overlappingSnps.length})</button>
+      </div>
+      <div class="tab-panel" data-panel="ismelt">
+        ${altSubControlsHtml}
+        <div class="svg-container">${meltSvg}</div>
+        <div class="caption">${escapeHtml(prod.bisulfite ? t("mshrmMeltCaption") : t("hrmMeltCaption"))}</div>
+        ${altSubTableHtml}
+      </div>
+      <div class="tab-panel hidden" data-panel="ismap">
+        <div class="svg-container">${mapSvg}</div>
+      </div>
+      <div class="tab-panel hidden" data-panel="isseq">
+        <pre class="amp-map">${escapeHtml(seqMap)}</pre>
+      </div>
+      <div class="tab-panel hidden" data-panel="isqc">${snpTabHtml}</div>
+    `;
+
+    out.innerHTML = html;
+
+    out.querySelectorAll("tr[data-is-idx]").forEach(tr => {
+      tr.addEventListener("click", () => {
+        state.isSelectedIdx = Number(tr.getAttribute("data-is-idx"));
+        renderInsilicoArea();
+      });
+    });
+    const isAltSubsChk = document.getElementById("isShowAltSubsChk");
+    if (isAltSubsChk) {
+      isAltSubsChk.addEventListener("change", e => { state.isShowAltSubs = e.target.checked; renderInsilicoArea(); });
+    }
+    const isAltHetsChk = document.getElementById("isShowAltHetsChk");
+    if (isAltHetsChk) {
+      isAltHetsChk.addEventListener("change", e => { state.isShowAltHets = e.target.checked; renderInsilicoArea(); });
+    }
+    out.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(btn.getAttribute("data-copy")); } catch {}
+        btn.textContent = t("copied");
+        setTimeout(() => { btn.textContent = t("copyBtn"); }, 1400);
+      });
+    });
+    const tabBtns = out.querySelectorAll(".tabs button");
+    const panels = out.querySelectorAll(".tab-panel");
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tg = btn.getAttribute("data-tab");
+        tabBtns.forEach(b => b.classList.toggle("active", b === btn));
+        panels.forEach(p => p.classList.toggle("hidden", p.getAttribute("data-panel") !== tg));
+      });
+    });
+    const dlBtn = document.getElementById("dlIsFastaBtn");
+    if (dlBtn) {
+      dlBtn.addEventListener("click", () => {
+        const safe = (target.displayLabel || "insilico").replace(/[^A-Za-z0-9._-]+/g, "_");
+        const fasta = `>${target.displayLabel || "amplicon"} ${target.chrom}:${prod.ampStart}-${prod.ampEnd} (${prod.productSize}bp, Tm=${prod.wtTm}C)\n${prod.ampliconSeq}\n`;
+        triggerDownload(`primerlite_insilico_${safe}.fasta`, fasta, "text/plain;charset=utf-8");
+      });
+    }
   }
 
   function updateHrmFormatPreview() {
@@ -7742,7 +9011,26 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     });
   }
 
-  bindSegmented("assemblySeg", val => { state.assembly = val; });
+  const MODE_TITLE_KEYS = {
+    single: "modeSingle",
+    batch: "modeBatch",
+    raw: "modeRaw",
+    meth: "modeMeth",
+    hrm: "modeHrm",
+    probe: "modeProbe",
+    insilico: "modeInsilico"
+  };
+
+  function syncTopHeader() {
+    const h = document.getElementById("activeModeHeading");
+    if (h) h.textContent = t(MODE_TITLE_KEYS[state.mode] || "modeSingle");
+    const b = document.getElementById("activeBuildBadge");
+    if (b) b.textContent = state.mode === "raw" ? "Offline" : state.assembly;
+    const drawer = document.getElementById("sangerSettingsDrawer");
+    if (drawer) drawer.open = ["single", "batch", "raw"].includes(state.mode);
+  }
+
+  bindSegmented("assemblySeg", val => { state.assembly = val; syncTopHeader(); });
   bindSegmented("spdiModeSeg", val => { state.spdiMode = val; });
   bindSegmented("modeSeg", val => {
     state.mode = val;
@@ -7752,6 +9040,82 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     document.getElementById("panelMeth").classList.toggle("hidden", val !== "meth");
     document.getElementById("panelHrm").classList.toggle("hidden", val !== "hrm");
     document.getElementById("panelProbe").classList.toggle("hidden", val !== "probe");
+    document.getElementById("panelInsilico").classList.toggle("hidden", val !== "insilico");
+    syncTopHeader();
+  });
+
+  // Format guide drawer toggle
+  const fmtDrawer = document.getElementById("formatsDrawer");
+  document.getElementById("toggleFormatsBtn").addEventListener("click", () => {
+    fmtDrawer.classList.toggle("hidden");
+  });
+  document.getElementById("closeFormatsBtn").addEventListener("click", () => {
+    fmtDrawer.classList.add("hidden");
+  });
+
+  // Wire In-Silico PCR controls & submit
+  bindSegmented("isProbeChemSeg", val => { state.isProbeChem = val; });
+  bindSegmented("isBisStrandSeg", val => { state.isBisStrand = val; });
+  document.getElementById("isBisulfite").addEventListener("change", e => {
+    document.getElementById("isBisStrandWrap").classList.toggle("hidden", !e.target.checked);
+  });
+
+  const isPillsEl = document.getElementById("insilicoExamplePills");
+  isPillsEl.innerHTML = INSILICO_EXAMPLES.map((ex, i) =>
+    `<button type="button" class="pill" data-isex="${i}">${escapeHtml(ex.label)}</button>`
+  ).join("");
+  isPillsEl.querySelectorAll(".pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ex = INSILICO_EXAMPLES[Number(btn.getAttribute("data-isex"))];
+      document.getElementById("isFwdSeq").value = ex.fwd;
+      document.getElementById("isRevSeq").value = ex.rev;
+      document.getElementById("isProbeSeq").value = ex.probe;
+      document.getElementById("isTargetQuery").value = ex.target;
+      document.getElementById("isBisulfite").checked = ex.bis;
+      document.getElementById("isBisStrandWrap").classList.toggle("hidden", !ex.bis);
+      updateInsilicoFormatPreview();
+    });
+  });
+  document.getElementById("isTargetQuery").addEventListener("input", updateInsilicoFormatPreview);
+
+  document.getElementById("insilicoForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const fwdRaw = document.getElementById("isFwdSeq").value;
+    const revRaw = document.getElementById("isRevSeq").value;
+    const probeRaw = document.getElementById("isProbeSeq").value;
+    const targetQ = document.getElementById("isTargetQuery").value.trim();
+
+    const btn = document.getElementById("isSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = t("insilicoSimulating");
+    document.getElementById("insilicoOutput").innerHTML = `<div class="alert alert-info">⏳ ${escapeHtml(t("insilicoSimulating"))}</div>`;
+
+    try {
+      const flankBp = Number(document.getElementById("isFlankBp").value) || 2000;
+      const maxMm = Number(document.getElementById("isMaxMm").value) ?? 1;
+      const bisulfite = document.getElementById("isBisulfite").checked;
+      let target = null;
+      if (targetQ) {
+        const parsed = parseSingleInput(targetQ);
+        const effFlank = parsed.fmt === "raw_sequence" ? 0 : flankBp;
+        target = await resolveTarget(parsed, state.assembly, effFlank, state.spdiMode, t);
+      }
+      state.isResult = simulateInsilicoPcr(fwdRaw, revRaw, probeRaw, target, {
+        probeChem: state.isProbeChem,
+        maxMm,
+        bisulfite,
+        bisStrand: state.isBisStrand
+      }, t);
+      state.isError = null;
+      state.isSelectedIdx = 0;
+    } catch (err) {
+      state.isError = err?.message || String(err);
+      state.isResult = null;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t("insilicoRunBtn");
+      renderInsilicoArea();
+    }
   });
 
   // HRM pills & submit
@@ -8098,6 +9462,7 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
   });
 
   applyTranslations();
+  syncTopHeader();
 }
 </script>
 </body>

@@ -314,3 +314,53 @@ assert.ok(ca.productSize >= 60 && ca.productSize <= 115);
 assert.equal(ca.altProbeSeq, null);
 assert.ok(ca.refProbeSeq[0] !== "G");
 console.log(`[PASS] dPCR CNV: amp=${ca.productSize}bp, probe=${ca.refProbeSeq} (${ca.meanProbeEffTm}°C), F=${ca.fwdSeq}, R=${ca.revSeq}`);
+
+// 10. Verify In-Silico PCR / Primer & Probe Simulator (standard, probe, M13-tailed, swapped, bisulfite, oligo-only)
+// 10a. Standard + Probe + SNP melt curves
+const isRes = core.simulateInsilicoPcr(
+  "TAATCTACTGGGACGGAACA",
+  "GAGATTCTCTTCCTCTGTGC",
+  "ACAAACACGCACCTC",
+  target,
+  { probeChem: "mgb", maxMm: 1, bisulfite: false, bisStrand: "+" },
+  tFn
+);
+assert.equal(isRes.error, null, `In-Silico PCR failed: ${isRes.error}`);
+assert.equal(isRes.products.length, 1);
+const isp = isRes.products[0];
+assert.equal(isp.productSize, 82);
+assert.equal(isp.coversTarget, true);
+assert.equal(isp.probeBinding.bound, true);
+assert.equal(isp.probeBinding.coversTargetSnp, true);
+assert.equal(isp.altSubs.length, 3);
+assert.ok(isp.wtTm > 80 && isp.mutTm !== null && isp.deltaTm > 0);
+
+// 10b. M13-tailed + swapped primers still resolve accurately
+const isSwapped = core.simulateInsilicoPcr(
+  "caggaaacagctatgaccGAGATTCTCTTCCTCTGTGC",
+  "tgtaaaacgacggccagtTAATCTACTGGGACGGAACA",
+  "",
+  target,
+  { probeChem: "mgb", maxMm: 0, bisulfite: false, bisStrand: "+" },
+  tFn
+);
+assert.equal(isSwapped.products.length, 1);
+assert.equal(isSwapped.products[0].swapped, true);
+assert.equal(isSwapped.products[0].productSize, 82);
+assert.equal(isSwapped.products[0].fwdTailLen, 18);
+
+// 10c. Bisulfite in-silico PCR (MS-HRM pair)
+const isBis = core.simulateInsilicoPcr(
+  mhp.fwdSeq, mhp.revSeq, "", methTarget,
+  { probeChem: "mgb", maxMm: 0, bisulfite: true, bisStrand: "+" },
+  tFn
+);
+assert.equal(isBis.products.length, 1);
+assert.equal(isBis.products[0].productSize, mhp.productSize);
+assert.ok(isBis.products[0].deltaTmMeth > 0);
+
+// 10d. Oligo-only mode (no target/template)
+const isOligo = core.simulateInsilicoPcr("TAGGGCACCACCACACTATG", "TTTCTTTGCTGCCGTCTTCC", "CACCCTGGCTTTCAAC", null, { probeChem: "mgb" }, tFn);
+assert.equal(isOligo.error, null);
+assert.ok(isOligo.oligoSummary.fwdInfo.tm > 55 && isOligo.oligoSummary.probeInfo.effTm > 65);
+console.log(`[PASS] In-Silico PCR: amp=${isp.productSize}bp (probe bound=${isp.probeBinding.bound}, WT=${isp.wtTm}°C, MUT=${isp.mutTm}°C, M13-tail+swapped=OK, bisulfite=OK, oligo-only=OK)`);
