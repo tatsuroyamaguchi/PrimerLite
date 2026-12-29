@@ -42,10 +42,10 @@
 | **Sanger 시퀀싱** | **단일 타겟 설계** | 변이 중심 앰플리콘 설계, 3′ 말단 안전 거리 설정(초반 30–50 bp 노이즈 회피), 공통 SNP 회피(MAF ≥ 1%), M13 시퀀싱 태그 추가 지원. |
 | **Sanger 시퀀싱** | **일괄 배치 설계 (VCF / CSV)** | 여러 변이를 한 번에 입력하거나 `.vcf` / `.csv` / `.tsv` 파일을 불러와 일괄 설계하고 주문용 CSV로 내보내기. |
 | **Sanger 시퀀싱** | **DNA / FASTA (오프라인)** | 네트워크 연결 없이 100% 로컬 설계; `[G/A]` 또는 `[TARGET]`처럼 대괄호로 타겟 위치를 지정할 수 있습니다. |
-| **전문 어세이 설계** | **메틸화 (BSP / MSP / MS-HRM)** | CpG 섬 자동 탐지(Gardiner-Garden & Frommer 1987), Top(`+`)/Bottom(`−`) 가닥 변환, 비편향 BSP(`Y`/`R` 축퇴염기 지원), M+U 동시 설계 MSP, MS-HRM(Wojdacz & Dobrovic 2007) 및 0%/10%/50%/100% 예측 융해 곡선 제공. |
+| **전문 어세이 설계** | **메틸화 (BSP / MSP / MS-HRM / MethyLight)** | CpG 섬 자동 탐지(Gardiner-Garden & Frommer 1987), Top(`+`)/Bottom(`−`) 가닥 변환, 비편향 BSP(`Y`/`R`), M+U MSP, **3′-C3 비표지 프로브(비대칭 PCR) 옵션 포함 MS-HRM**, 및 **MethyLight**(M 특이적 qPCR / M+U 듀얼 프로브 dPCR TaqMan·MGB) 지원. |
 | **전문 어세이 설계** | **HRM 변이 분석** | 초단쇄 앰플리콘(55–125 bp), 단일 융해 도메인 GC 균일성 평가, 전체 앰플리콘 공통 SNP 회피, SNP 융해 클래스(Class 1–4) 판정, WT / Het / MUT 융해 곡선(`F(T)` / `-dF/dT`) 및 **동일 위치의 다른 염기 치환 3종 곡선 동시 비교** 지원. |
 | **전문 어세이 설계** | **TaqMan SNP 및 dPCR** | TaqMan MGB / BHQ / TAMRA 프로브(`FAM/VIC` 또는 `FAM/HEX`), 5′-G 회피, `C ≥ G` 가닥 자동 선택, `Probe Tm > Primer Tm`, cfDNA/FFPE용 초단쇄 dPCR 희귀 변이 검출(≤100 bp), dPCR CNV/절대 정량 및 rain 저감 QC 지원. |
-| **기존 올리고 검증** | **인실리코 PCR / 검증** | 보유한 Forward/Reverse 프라이머(및 선택 프로브)와 좌표·변이·유전자·FASTA를 입력해 증폭 구간, 산물 길이, Tm, 권장 Ta, 5′ 테일(M13 등), 불일치, SNP 중첩 및 HRM/MS-HRM 예측 융해 곡선을 추정. |
+| **기존 올리고 검증** | **인실리코 PCR / 검증** | Forward/Reverse 프라이머(및 선택 프로브)만 입력해도 **대상 미입력 시 전체 유전체(`GRCh38`/`GRCh37`, GGGenome / UCSC BLAT)에서 증폭 구간과 유전자를 자동 탐색**하며, 산물 길이, Tm, 권장 Ta, 5′ 테일(M13), 불일치, SNP 중첩 및 예측 융해 곡선을 추정합니다. |
 
 ---
 

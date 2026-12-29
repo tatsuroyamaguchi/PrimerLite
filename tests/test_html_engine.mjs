@@ -281,10 +281,10 @@ const multiCurveSvg = core.renderMeltCurveSvg([
 assert.ok(multiCurveSvg.startsWith("<svg") && multiCurveSvg.endsWith("</svg>"));
 console.log(`[PASS] HRM: amp=${hp.productSize}bp, WT=${hp.wtTm}°C, altSubs=${altSubs.map(s => `${s.refBase}>${s.altBase}:${s.tm}°C(${s.signedDelta >= 0 ? "+" : ""}${s.signedDelta})`).join(", ")}`);
 
-// 8. Verify MS-HRM (Methylation-Sensitive HRM, Wojdacz & Dobrovic 2007)
+// 8. Verify MS-HRM (Methylation-Sensitive HRM, Wojdacz & Dobrovic 2007) + optional 3'-C3 Unlabeled Probe
 const msHrmCfg = {
-  assay: "mshrm", strand: "+", mshrmCpgMode: "classic",
-  prodMin: 70, prodOpt: 100, prodMax: 145, lenMin: 18, lenOpt: 22, lenMax: 27,
+  assay: "mshrm", strand: "+", mshrmCpgMode: "classic", mshrmUnlabeledProbe: true,
+  prodMin: 70, prodOpt: 105, prodMax: 150, lenMin: 18, lenOpt: 22, lenMax: 27,
   tmMin: 50, tmOpt: 57, tmMax: 65, maxTmDiff: 3.5, maxPolyX: 6,
   minNonCpgC: 3, bspMaxPrimerCpg: 0, mspMinPrimerCpg: 1, numReturn: 3,
   maskCommonSnps: true, addM13Tails: false, m13FwdTail: "", m13RevTail: ""
@@ -293,11 +293,45 @@ const msHrmRes = core.designMsHrmPrimers(methTarget, msHrmCfg, tFn);
 assert.equal(msHrmRes.error, null, `MS-HRM failed: ${msHrmRes.error}`);
 assert.ok(msHrmRes.pairs.length >= 1);
 const mhp = msHrmRes.pairs[0];
-assert.ok(mhp.productSize >= 70 && mhp.productSize <= 145);
+assert.ok(mhp.productSize >= 70 && mhp.productSize <= 150);
 assert.ok(mhp.ampliconCpgCount >= 2 && mhp.deltaTmMeth > 0);
+assert.ok(mhp.unlabeledProbe, "Expected 3'-C3 unlabeled probe inside MS-HRM amplicon");
+assert.ok(mhp.unlabeledProbe.deltaTm > 0 && mhp.unlabeledProbe.cpgCount >= 1);
+const msHrmProbeSvg = core.renderMethylationSvg(msHrmRes, mhp, core.I18N.ja);
+assert.ok(msHrmProbeSvg.startsWith("<svg") && msHrmProbeSvg.includes("Unlabeled Probe"));
+const msHrmMeltProbeSvg = core.renderMeltCurveSvg([
+  { label: "0%", color: "#0969da", tm: mhp.tmUnmeth, probeTm: mhp.unlabeledProbe.tmUnmeth },
+  { label: "100%", color: "#cf222e", tm: mhp.tmMeth, probeTm: mhp.unlabeledProbe.tmMeth }
+]);
+assert.ok(msHrmMeltProbeSvg.startsWith("<svg") && msHrmMeltProbeSvg.endsWith("</svg>"));
 const msHrmCsv = core.buildMethylationOrderCsv(msHrmRes, 0);
-assert.ok(msHrmCsv.includes("_MSHRM_F") && msHrmCsv.includes("_MSHRM_R"));
-console.log(`[PASS] MS-HRM: amp=${mhp.productSize}bp, ${mhp.ampliconCpgCount} CpGs, 0%=${mhp.tmUnmeth}°C → 100%=${mhp.tmMeth}°C (+${mhp.deltaTmMeth}°C)`);
+assert.ok(msHrmCsv.includes("_MSHRM_F") && msHrmCsv.includes("_MSHRM_R") && msHrmCsv.includes("_MSHRM_UnlabeledProbe"));
+console.log(`[PASS] MS-HRM + Unlabeled Probe: amp=${mhp.productSize}bp, ${mhp.ampliconCpgCount} CpGs, probe=${mhp.unlabeledProbe.seq} (Meth ${mhp.unlabeledProbe.tmMeth}°C / Unmeth ${mhp.unlabeledProbe.tmUnmeth}°C)`);
+
+// 8b. Verify MethyLight (M-specific qPCR & M+U Dual-Probe dPCR)
+for (const mlMode of ["m_only", "dual_dpcr"]) {
+  const mlCfg = {
+    assay: "methylight", strand: "+", mlMode, mlChem: "mgb", mlDye: "FAM/VIC",
+    prodMin: 60, prodOpt: 95, prodMax: 145, lenMin: 18, lenOpt: 22, lenMax: 28,
+    tmMin: 52, tmOpt: 58, tmMax: 64, maxTmDiff: 3.5, maxPolyX: 6,
+    minNonCpgC: 3, mlProbeTmMin: 65, mlProbeTmMax: 74, mlMinDeltaTm: 5.5, mlProbeMinCpg: 2,
+    numReturn: 3, maskCommonSnps: true, addM13Tails: false, m13FwdTail: "", m13RevTail: ""
+  };
+  const mlRes = core.designMethyLightAssay(methTarget, mlCfg, tFn);
+  assert.equal(mlRes.error, null, `MethyLight (${mlMode}) failed: ${mlRes.error}`);
+  assert.ok(mlRes.pairs.length >= 1, `Expected MethyLight (${mlMode}) assays`);
+  const mlp = mlRes.pairs[0];
+  assert.ok(mlp.mProbeSeq && mlp.probeCpgCnt >= 1 && mlp.probeMinusPriTm >= 3.0);
+  if (mlMode === "dual_dpcr") assert.ok(mlp.uProbeSeq && mlp.uProbeTm, "Expected matched U-probe for dual_dpcr");
+  const mlSvg = core.renderMethylationSvg(mlRes, mlp, core.I18N.en);
+  assert.ok(mlSvg.startsWith("<svg") && mlSvg.includes("MethyLight M-Probe"));
+  const mlAlign = core.formatBisulfiteAlignment(mlRes, mlp);
+  assert.ok(mlAlign.includes("====") && mlAlign.includes("M-Probe"));
+  const mlCsv = core.buildMethylationOrderCsv(mlRes, 0);
+  assert.ok(mlCsv.includes("_MethyLight_M_Probe"));
+  if (mlMode === "dual_dpcr") assert.ok(mlCsv.includes("_MethyLight_U_Probe"));
+  console.log(`[PASS] MethyLight (${mlMode}): amp=${mlp.productSize}bp, M-Probe=${mlp.mProbeSeq}(${mlp.mProbeTm.effTm}°C)${mlp.uProbeSeq ? `, U-Probe=${mlp.uProbeSeq}(${mlp.uProbeTm.effTm}°C)` : ""}`);
+}
 
 // 9. Verify dPCR CNV / Absolute Quantification (single probe, ultra-short amplicon)
 const cnvCfg = {
@@ -363,4 +397,45 @@ assert.ok(isBis.products[0].deltaTmMeth > 0);
 const isOligo = core.simulateInsilicoPcr("TAGGGCACCACCACACTATG", "TTTCTTTGCTGCCGTCTTCC", "CACCCTGGCTTTCAAC", null, { probeChem: "mgb" }, tFn);
 assert.equal(isOligo.error, null);
 assert.ok(isOligo.oligoSummary.fwdInfo.tm > 55 && isOligo.oligoSummary.probeInfo.effTm > 65);
-console.log(`[PASS] In-Silico PCR: amp=${isp.productSize}bp (probe bound=${isp.probeBinding.bound}, WT=${isp.wtTm}°C, MUT=${isp.mutTm}°C, M13-tail+swapped=OK, bisulfite=OK, oligo-only=OK)`);
+
+// 10e. Target-free genome-wide discovery parsers & pairing (GGGenome + UCSC BLAT PSL + single-anchor rescue)
+const gggF = core.parseGggHits({
+  error: "none",
+  results: [
+    { name: "chr17", strand: "+", position: 7674880, position_end: 7674899, edit_distance: 0 },
+    { name: "chrUn_gl000220", strand: "+", position: 100, position_end: 119, edit_distance: 0 }
+  ]
+}, 20);
+const gggR = core.parseGggHits({
+  error: "none",
+  results: [
+    { docname: "chr17", strand: "-", pos: 7675250, length: 20, mis: 0 }
+  ]
+}, 20);
+assert.equal(gggF.length, 1);
+assert.equal(gggR.length, 1);
+const pairedGgg = core.pairGenomeWideHits(gggF, gggR, { maxProd: 2000 });
+assert.equal(pairedGgg.length, 1);
+assert.equal(pairedGgg[0].mode, "paired");
+assert.equal(pairedGgg[0].chrom, "chr17");
+assert.equal(pairedGgg[0].estProdSize, 390);
+
+const blatByQ = core.parseUcscBlatPsl({
+  fields: ["matches","misMatches","repMatches","nCount","qNumInsert","qBaseInsert","tNumInsert","tBaseInsert","strand","qName","qSize","qStart","qEnd","tName","tSize","tStart","tEnd","blockCount","blockSizes","qStarts","tStarts"],
+  blat: [
+    [20, 0, 0, 0, 0, 0, 0, 0, "+", "F", 20, 0, 20, "chr17", 83257441, 7674879, 7674899, 1, "20", "0", "7674879"],
+    [20, 0, 0, 0, 0, 0, 0, 0, "-", "R", 20, 0, 20, "chr17", 83257441, 7675249, 7675269, 1, "20", "0", "7675249"]
+  ]
+});
+const pairedBlat = core.pairGenomeWideHits(blatByQ.F, blatByQ.R, { maxProd: 2000 });
+assert.equal(pairedBlat.length, 1);
+assert.equal(pairedBlat[0].mode, "paired");
+assert.equal(pairedBlat[0].start, 7674880);
+assert.equal(pairedBlat[0].end, 7675269);
+
+// Single-anchor rescue when mate primer was <20 bp (missed by BLAT)
+const anchorRescue = core.pairGenomeWideHits(blatByQ.F, [], { anchorFlank: 1500 });
+assert.equal(anchorRescue.length, 1);
+assert.equal(anchorRescue[0].mode, "anchor");
+assert.equal(anchorRescue[0].chrom, "chr17");
+console.log(`[PASS] In-Silico PCR: amp=${isp.productSize}bp (probe bound=${isp.probeBinding.bound}, WT=${isp.wtTm}°C, MUT=${isp.mutTm}°C, M13-tail+swapped=OK, bisulfite=OK, genome-wide GGG/BLAT+anchor=OK)`);

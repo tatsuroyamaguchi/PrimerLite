@@ -42,10 +42,10 @@
 | **Sanger 测序** | **单靶点设计** | 以突变位点为中心的扩增子设计，可调 3′ 端安全距离（避开测序起始 30–50 bp 杂峰区），自动避开常见 SNP（MAF ≥ 1%），支持添加 M13 通用测序标签。 |
 | **Sanger 测序** | **批量设计（VCF / CSV）** | 支持多行输入或上传 `.vcf` / `.csv` / `.tsv` 文件批量设计，并一键导出可直接订购的引物合成 CSV。 |
 | **Sanger 测序** | **DNA / FASTA（离线）** | 100% 本地离线设计，不调用外部网络；使用 `[G/A]` 或 `[TARGET]` 即可标注目标位点。 |
-| **专项检测设计** | **甲基化（BSP / MSP / MS-HRM）** | 自动识别 CpG 岛（Gardiner-Garden & Frommer 1987），支持 Top(`+`)/Bottom(`−`) 链转换、无偏倚 BSP（支持简并碱基 `Y`/`R`）、M+U 成对 MSP 以及 MS-HRM（Wojdacz & Dobrovic 2007）与 0%/10%/50%/100% 预测熔解曲线。 |
+| **专项检测设计** | **甲基化（BSP / MSP / MS-HRM / MethyLight）** | 自动识别 CpG 岛（Gardiner-Garden & Frommer 1987），支持 Top(`+`)/Bottom(`−`) 链转换、无偏倚 BSP（`Y`/`R`）、M+U 成对 MSP、**可选 3′-C3 非标记探针（不对称 PCR）的 MS-HRM**，以及 **MethyLight**（M 特异性 qPCR 与 M+U 双探针 dPCR TaqMan/MGB）。 |
 | **专项检测设计** | **HRM 突变分析** | 超短扩增子（55–125 bp）、单熔解域 GC 均一性评估、全扩增子常见 SNP 规避、SNP 熔解分类（Class 1–4）及 WT / Het / MUT 熔解曲线（`F(T)` / `-dF/dT`），并支持**一键叠加显示同一位点全部 3 种碱基置换曲线**。 |
 | **专项检测设计** | **TaqMan SNP 与 dPCR** | 支持 TaqMan MGB / BHQ / TAMRA 探针（`FAM/VIC` 或 `FAM/HEX`）、5′ 端避 G、`C ≥ G` 链自动优选、`Probe Tm > Primer Tm`、面向 cfDNA/FFPE 的超短 dPCR 稀有突变检测（≤100 bp）、dPCR CNV/绝对定量及液滴拖尾（rain）质控。 |
-| **已有引物验证** | **电子 PCR / 引物验证** | 输入已有 Forward / Reverse 引物（及可选探针）与目标坐标、突变、基因或 FASTA 模板，预测扩增区域、产物长度、Tm、推荐退火温度（Ta）、5′ 端非结合标签（如 M13）、错配、SNP 重叠与 HRM / MS-HRM 熔解曲线。 |
+| **已有引物验证** | **电子 PCR / 引物验证** | 只需输入 Forward / Reverse 引物（及可选探针），**即使不填写目标位点也能在全基因组（`GRCh38`/`GRCh37`，GGGenome / UCSC BLAT）自动检索扩增区域与所属基因**；亦支持指定突变/坐标/FASTA 验证产物长度、Tm、推荐 Ta、5′ 端标签（M13）、错配、SNP 重叠与熔解曲线。 |
 
 ---
 

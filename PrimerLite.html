@@ -906,10 +906,10 @@ TCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTG
       <div id="rawOutput" style="margin-top:14px;"></div>
     </section>
 
-    <!-- Mode 4: Methylation Primers (BSP / MSP / MS-HRM) -->
+    <!-- Mode 4: Methylation Primers (BSP / MSP / MS-HRM / MethyLight) -->
     <section id="panelMeth" class="hidden">
       <div class="card">
-        <p class="caption" style="margin-top:0;" data-i18n="methDesc">バイサルファイト処理DNA用のプライマーを設計します。Sanger解析向けバイアスレス増幅の BSP（Bisulfite Sequencing PCR）と、メチル化(M)／非メチル化(U)特異的ペアを同時設計する MSP（Methylation-Specific PCR）に対応しています。</p>
+        <p class="caption" style="margin-top:0;" data-i18n="methDesc">バイサルファイト処理DNA用のプライマー・プローブを設計します。BSP（Sanger）、MSP（M+U）、MS-HRM（任意で3'-C3非標識プローブ併用）、および MethyLight（qPCR / dPCR メチル化プローブ法）に対応しています。</p>
 
         <div class="meth-controls-grid">
           <div class="field" style="margin-bottom:0;">
@@ -918,6 +918,7 @@ TCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTG
               <button type="button" data-val="bsp" class="active">BSP (Sanger)</button>
               <button type="button" data-val="msp">MSP (M + U)</button>
               <button type="button" data-val="mshrm">MS-HRM</button>
+              <button type="button" data-val="methylight">MethyLight</button>
             </div>
           </div>
           <div class="field" style="margin-bottom:0;">
@@ -929,20 +930,65 @@ TCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTG
           </div>
         </div>
 
+        <!-- Contextual MS-HRM options (CpG policy + optional 3'-C3 Unlabeled Probe) -->
+        <div id="mshrmOptionsBar" class="meth-controls-grid hidden" style="margin-top:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label><span data-i18n="mshrmCpgModeLbl">MS-HRM プライマーCpG方針</span></label>
+            <select class="ctrl" id="mshrmCpgMode">
+              <option value="classic" data-i18n="mshrmOptClassic">5'側 1–2 CpG (Wojdacz 2007標準)</option>
+              <option value="unbiased" data-i18n="mshrmOptUnbiased">CpG=0 (非バイアス)</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label><span data-i18n="mshrmUnlabeledLbl">非標識プローブ併用 (3'-C3)</span></label>
+            <label class="toggle-row" style="margin:6px 0 0;">
+              <span class="hint" data-i18n="mshrmUnlabeledHint">非対称PCRで特定CpGの低温側融解ピークを分離</span>
+              <input type="checkbox" id="mshrmUnlabeledProbe">
+            </label>
+          </div>
+        </div>
+
+        <!-- Contextual MethyLight options (qPCR M-specific vs dPCR M+U Dual-Probe) -->
+        <div id="mlOptionsBar" class="hidden" style="margin-top:10px;">
+          <div class="meth-controls-grid">
+            <div class="field" style="margin-bottom:0;">
+              <label><span data-i18n="mlModeLabel">MethyLight 方式</span></label>
+              <div class="segmented full" id="mlModeSeg">
+                <button type="button" data-val="m_only" class="active" data-i18n="mlModeMOnly">M特異的 (qPCR)</button>
+                <button type="button" data-val="dual_dpcr" data-i18n="mlModeDualDpcr">M+U デュアル (dPCR)</button>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label><span data-i18n="mlChemLabel">プローブ化学タイプ</span></label>
+              <div class="segmented full" id="mlChemSeg">
+                <button type="button" data-val="mgb" class="active">TaqMan MGB</button>
+                <button type="button" data-val="standard">BHQ / TAMRA</button>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label><span data-i18n="mlDyeLabel">蛍光色素 (M / U)</span></label>
+              <div class="segmented full" id="mlDyeSeg">
+                <button type="button" data-val="FAM/VIC" class="active">FAM / VIC</button>
+                <button type="button" data-val="FAM/HEX">FAM / HEX</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <details style="margin-top:10px;margin-bottom:0;">
-          <summary data-i18n="methParamsTitle">メチル化専用パラメータ (BSP / MSP)</summary>
+          <summary data-i18n="methParamsTitle">メチル化専用パラメータ (BSP / MSP / MS-HRM / MethyLight)</summary>
           <div class="meth-param-grid">
             <div class="field">
               <label><span data-i18n="methProdMinLbl">産物長 最小 (bp)</span></label>
-              <input type="number" id="methProdMin" value="150" min="80" max="600" step="10">
+              <input type="number" id="methProdMin" value="150" min="55" max="600" step="5">
             </div>
             <div class="field">
               <label><span data-i18n="methProdOptLbl">産物長 最適 (bp)</span></label>
-              <input type="number" id="methProdOpt" value="250" min="100" max="700" step="10">
+              <input type="number" id="methProdOpt" value="250" min="65" max="700" step="5">
             </div>
             <div class="field">
               <label><span data-i18n="methProdMaxLbl">産物長 最大 (bp)</span></label>
-              <input type="number" id="methProdMax" value="380" min="120" max="800" step="10">
+              <input type="number" id="methProdMax" value="380" min="80" max="800" step="5">
             </div>
             <div class="field">
               <label><span data-i18n="methLenMinLbl">プライマー最小 (nt)</span></label>
@@ -972,12 +1018,21 @@ TCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTG
               <label><span data-i18n="methMspMinCpgLbl">MSP 最小CpG数/primer</span></label>
               <input type="number" id="methMspMinCpg" value="1" min="1" max="4">
             </div>
-            <div class="field hidden" id="methMsHrmModeWrap">
-              <label><span data-i18n="mshrmCpgModeLbl">MS-HRM プライマーCpG方針</span></label>
-              <select class="ctrl" id="mshrmCpgMode">
-                <option value="classic" data-i18n="mshrmOptClassic">5'側 1–2 CpG (Wojdacz 2007標準)</option>
-                <option value="unbiased" data-i18n="mshrmOptUnbiased">CpG=0 (非バイアス)</option>
-              </select>
+            <div class="field hidden" id="mlTmMinWrap">
+              <label><span data-i18n="mlProbeTmMinLbl">プローブ実効Tm最小 (°C)</span></label>
+              <input type="number" id="mlProbeTmMin" value="66" step="0.5" min="58" max="76">
+            </div>
+            <div class="field hidden" id="mlTmMaxWrap">
+              <label><span data-i18n="mlProbeTmMaxLbl">プローブ実効Tm最大 (°C)</span></label>
+              <input type="number" id="mlProbeTmMax" value="73.5" step="0.5" min="62" max="80">
+            </div>
+            <div class="field hidden" id="mlDeltaWrap">
+              <label><span data-i18n="mlMinDeltaTmLbl">最小 ΔTm (Probe−Primer)</span></label>
+              <input type="number" id="mlMinDeltaTm" value="6.0" step="0.5" min="3" max="14">
+            </div>
+            <div class="field hidden" id="mlCpgWrap">
+              <label><span data-i18n="mlProbeMinCpgLbl">プローブ最小CpG数</span></label>
+              <input type="number" id="mlProbeMinCpg" value="2" min="1" max="5">
             </div>
           </div>
         </details>
@@ -1102,7 +1157,7 @@ TCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTG
             </div>
             <div class="field">
               <label><span data-i18n="probeAmpMaxLbl">アンプリコン最大 (bp)</span></label>
-              <input type="number" id="probeAmpMax" value="150" min="70" max="300" step="10">
+              <input type="number" id="probeAmpMax" value="150" min="70" max="300" step="5">
             </div>
             <div class="field">
               <label><span data-i18n="probeLenMinLbl">プローブ最小 (nt)</span></label>
@@ -1187,14 +1242,14 @@ TCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTG
           </div>
 
           <div class="field">
-            <label><span data-i18n="insilicoTargetLbl">対象 Position / 変異 / 遺伝子 / FASTA 配列 (任意・未入力時はオリゴQCのみ実行)</span></label>
-            <textarea id="isTargetQuery" rows="2" data-i18n-placeholder="insilicoTargetPlaceholder" placeholder="例: TP53:c.524G>A, rs1228544607, chr17:7675088, MGMT promoter, または参照FASTA配列">TP53:c.524G>A</textarea>
+            <label><span data-i18n="insilicoTargetLbl">対象 Position / 変異 / 遺伝子 / FASTA 配列 (任意・未入力時はプライマーから全ゲノム自動探索)</span></label>
+            <textarea id="isTargetQuery" rows="2" data-i18n-placeholder="insilicoTargetPlaceholder" placeholder="空欄のままで全ゲノム自動探索 (GRCh38/GRCh37) ｜ または TP53:c.524G>A, rs1228544607, MGMT promoter, FASTA配列を入力"></textarea>
           </div>
 
           <div class="meth-param-grid" style="margin-top:6px;">
             <div class="field" style="margin-bottom:0;">
               <label><span data-i18n="insilicoWindowLbl">探索範囲 (±bp)</span></label>
-              <input type="number" id="isFlankBp" value="2000" min="300" max="5000" step="250">
+              <input type="number" id="isFlankBp" value="2000" min="100" max="10000" step="1">
             </div>
             <div class="field" style="margin-bottom:0;">
               <label><span data-i18n="insilicoMaxMmLbl">許容ミスマッチ数/primer</span></label>
@@ -3650,6 +3705,323 @@ for (const [lang, ext] of Object.entries(LAYOUT_I18N)) {
   Object.assign(I18N[lang], ext);
 }
 
+const METH_PROBE_I18N = {
+  ja: {
+    methDesc: "バイサルファイト処理DNA用のプライマー・プローブを設計します。BSP（Sanger）、MSP（M+U）、MS-HRM（任意で3'-C3非標識プローブ併用）、および MethyLight（qPCR / dPCR メチル化プローブ法）に対応しています。",
+    mshrmUnlabeledLbl: "非標識プローブ併用 (3'-C3)",
+    mshrmUnlabeledHint: "非対称PCRで特定CpGの低温側融解ピークを分離",
+    mshrmProbeTitle: "MS-HRM 非標識プローブ (3'-C3 ブロック)",
+    mshrmProbeTmMeth: "100% Meth Tm",
+    mshrmProbeTmUnmeth: "0% Unmeth Tm",
+    mshrmProbeDelta: "プローブ ΔTm",
+    mshrmProbeAsym: "推奨非対称PCR比",
+    mshrmSvgProbe: "非標識プローブ",
+    mshrmProbeWarnOverlapTm: "非標識プローブTm ({pt}°C) が0%アンプリコンTm ({at}°C) に近く、ピークが重なる可能性があります",
+    mshrmProbeWarnNotFound: "一部のMS-HRM候補でアンプリコン内に適切な非標識プローブが見つかりませんでした",
+    mshrmMeltProbeCaption: "低温側ピーク: 非標識プローブ融解（特定CpGのC·A/G·Tミスマッチ差）｜ 高温側ピーク: アンプリコン全体の融解曲線。",
+    mlModeLabel: "MethyLight 方式",
+    mlModeMOnly: "M特異的 (qPCR)",
+    mlModeDualDpcr: "M+U デュアル (dPCR)",
+    mlChemLabel: "プローブ化学タイプ",
+    mlDyeLabel: "蛍光色素 (M / U)",
+    mlProbeTmMinLbl: "プローブ実効Tm最小 (°C)",
+    mlProbeTmMaxLbl: "プローブ実効Tm最大 (°C)",
+    mlMinDeltaTmLbl: "最小 ΔTm (Probe−Primer)",
+    mlProbeMinCpgLbl: "プローブ最小CpG数",
+    mlHeading: "提案 MethyLight（メチル化プローブ＋プライマー）候補",
+    mlColMProbe: "Mプローブ (5'→3')",
+    mlColUProbe: "Uプローブ (5'→3')",
+    mlColProbeCpg: "Probe CpG",
+    mlMProbeCard: "メチル化特異的 (M) プローブ",
+    mlUProbeCard: "非メチル化特異的 (U) プローブ",
+    mlSvgProbe: "MethyLight プローブ",
+    mlErrNoAssay: "条件を満たす MethyLight プローブ＋プライマーが見つかりませんでした。プローブTm・最小ΔTm・最小CpG数・化学タイプ（MGB/BHQ）を調整してお試しください。",
+    mlWarnRelaxed: "厳格な条件で候補が見つからなかったため、プローブ5'G・プライマーCpG・Tm条件を緩和しました（QCフラグをご確認ください）。"
+  },
+  en: {
+    methDesc: "Design bisulfite-converted DNA primers & probes: unbiased BSP (Sanger), paired M+U MSP, MS-HRM (with optional 3'-C3 unlabeled probe), and MethyLight (qPCR / dPCR methylation probes).",
+    mshrmUnlabeledLbl: "Unlabeled probe (3'-C3)",
+    mshrmUnlabeledHint: "Asymmetric PCR to resolve specific CpG melt peaks",
+    mshrmProbeTitle: "MS-HRM Unlabeled Probe (3'-C3 blocked)",
+    mshrmProbeTmMeth: "100% Meth Tm",
+    mshrmProbeTmUnmeth: "0% Unmeth Tm",
+    mshrmProbeDelta: "Probe ΔTm",
+    mshrmProbeAsym: "Recommended asymmetric ratio",
+    mshrmSvgProbe: "Unlabeled Probe",
+    mshrmProbeWarnOverlapTm: "Unlabeled probe Tm ({pt}°C) is close to 0% amplicon Tm ({at}°C); melt peaks may overlap",
+    mshrmProbeWarnNotFound: "Could not fit a suitable unlabeled probe inside some MS-HRM amplicons",
+    mshrmMeltProbeCaption: "Low-temp peaks: unlabeled probe duplex melting (local CpG mismatch ΔTm) | High-temp peaks: full-amplicon melting.",
+    mlModeLabel: "MethyLight mode",
+    mlModeMOnly: "M-specific (qPCR)",
+    mlModeDualDpcr: "M+U Dual Probe (dPCR)",
+    mlChemLabel: "Probe chemistry",
+    mlDyeLabel: "Fluorophores (M / U)",
+    mlProbeTmMinLbl: "Probe eff. Tm min (°C)",
+    mlProbeTmMaxLbl: "Probe eff. Tm max (°C)",
+    mlMinDeltaTmLbl: "Min ΔTm (Probe−Primer)",
+    mlProbeMinCpgLbl: "Min CpGs in probe",
+    mlHeading: "Suggested MethyLight (Probe + Primer) Assays",
+    mlColMProbe: "M-Probe (5'→3')",
+    mlColUProbe: "U-Probe (5'→3')",
+    mlColProbeCpg: "Probe CpGs",
+    mlMProbeCard: "Methylated (M) Hydrolysis Probe",
+    mlUProbeCard: "Unmethylated (U) Hydrolysis Probe",
+    mlSvgProbe: "MethyLight Probe",
+    mlErrNoAssay: "No MethyLight probe + primer assays met all constraints. Try relaxing probe Tm, min ΔTm, min probe CpGs, or switching MGB/Standard.",
+    mlWarnRelaxed: "Strict MethyLight constraints yielded no hits; relaxed 5' G / primer CpG / Tm bounds (check QC flags)."
+  },
+  de: {
+    methDesc: "Entwerfen Sie Bisulfit-Primer & -Sonden: BSP (Sanger), MSP (M+U), MS-HRM (optional mit unmarkierter 3'-C3-Sonde) sowie MethyLight (qPCR / dPCR Methylierungssonden).",
+    mshrmUnlabeledLbl: "Unmarkierte Sonde (3'-C3)",
+    mshrmUnlabeledHint: "Asymmetrische PCR für spezifische CpG-Schmelzpeaks",
+    mshrmProbeTitle: "MS-HRM Unmarkierte Sonde (3'-C3 blockiert)",
+    mshrmProbeTmMeth: "100% Meth Tm",
+    mshrmProbeTmUnmeth: "0% Unmeth Tm",
+    mshrmProbeDelta: "Sonden-ΔTm",
+    mshrmProbeAsym: "Empfohlenes asymmetrisches Verhältnis",
+    mshrmSvgProbe: "Unmarkierte Sonde",
+    mshrmProbeWarnOverlapTm: "Sonden-Tm ({pt}°C) liegt nahe an der 0%-Amplikon-Tm ({at}°C); Peaks können überlappen",
+    mshrmProbeWarnNotFound: "Für einige MS-HRM-Amplikons wurde keine passende unmarkierte Sonde gefunden",
+    mshrmMeltProbeCaption: "Niedrigtemperatur-Peaks: Schmelzen der unmarkierten Sonde | Hochtemperatur-Peaks: Gesamt-Amplikon.",
+    mlModeLabel: "MethyLight-Modus",
+    mlModeMOnly: "M-spezifisch (qPCR)",
+    mlModeDualDpcr: "M+U Dual-Sonde (dPCR)",
+    mlChemLabel: "Sondenchemie",
+    mlDyeLabel: "Farbstoffe (M / U)",
+    mlProbeTmMinLbl: "Eff. Sonden-Tm Min (°C)",
+    mlProbeTmMaxLbl: "Eff. Sonden-Tm Max (°C)",
+    mlMinDeltaTmLbl: "Min. ΔTm (Sonde−Primer)",
+    mlProbeMinCpgLbl: "Min. CpGs in Sonde",
+    mlHeading: "Vorgeschlagene MethyLight-Assays (Sonde + Primer)",
+    mlColMProbe: "M-Sonde (5'→3')",
+    mlColUProbe: "U-Sonde (5'→3')",
+    mlColProbeCpg: "Sonden-CpGs",
+    mlMProbeCard: "Methylierungsspezifische (M)-Sonde",
+    mlUProbeCard: "Unmethylierungsspezifische (U)-Sonde",
+    mlSvgProbe: "MethyLight-Sonde",
+    mlErrNoAssay: "Keine MethyLight-Assays gefunden. Lockern Sie Sonden-Tm, min. ΔTm, CpGs oder wechseln Sie MGB/Standard.",
+    mlWarnRelaxed: "Strenge MethyLight-Filter ohne Treffer; 5'-G-/CpG-/Tm-Grenzen gelockert (QC prüfen)."
+  },
+  es: {
+    methDesc: "Diseñe primers y sondas para ADN tratado con bisulfito: BSP (Sanger), MSP (M+U), MS-HRM (con sonda no marcada 3'-C3 opcional) y MethyLight (sondas qPCR / dPCR).",
+    mshrmUnlabeledLbl: "Sonda no marcada (3'-C3)",
+    mshrmUnlabeledHint: "PCR asimétrica para resolver picos de CpG específicos",
+    mshrmProbeTitle: "Sonda MS-HRM no marcada (bloqueo 3'-C3)",
+    mshrmProbeTmMeth: "Tm 100% Meth",
+    mshrmProbeTmUnmeth: "Tm 0% Unmeth",
+    mshrmProbeDelta: "ΔTm Sonda",
+    mshrmProbeAsym: "Proporción PCR asimétrica recomendada",
+    mshrmSvgProbe: "Sonda no marcada",
+    mshrmProbeWarnOverlapTm: "Tm de sonda ({pt}°C) cercana al amplicón 0% ({at}°C); los picos pueden solaparse",
+    mshrmProbeWarnNotFound: "No se encontró una sonda no marcada adecuada dentro de algunos amplicones MS-HRM",
+    mshrmMeltProbeCaption: "Picos de baja temp.: fusión de la sonda no marcada | Picos de alta temp.: fusión del amplicón completo.",
+    mlModeLabel: "Modo MethyLight",
+    mlModeMOnly: "Específico M (qPCR)",
+    mlModeDualDpcr: "Sonda dual M+U (dPCR)",
+    mlChemLabel: "Química de sonda",
+    mlDyeLabel: "Fluoróforos (M / U)",
+    mlProbeTmMinLbl: "Tm ef. sonda mín (°C)",
+    mlProbeTmMaxLbl: "Tm ef. sonda máx (°C)",
+    mlMinDeltaTmLbl: "ΔTm mín (Sonda−Primer)",
+    mlProbeMinCpgLbl: "CpGs mín. en sonda",
+    mlHeading: "Ensayos MethyLight propuestos (Sonda + Primers)",
+    mlColMProbe: "Sonda M (5'→3')",
+    mlColUProbe: "Sonda U (5'→3')",
+    mlColProbeCpg: "CpGs Sonda",
+    mlMProbeCard: "Sonda de hidrólisis Metilada (M)",
+    mlUProbeCard: "Sonda de hidrólisis No Metilada (U)",
+    mlSvgProbe: "Sonda MethyLight",
+    mlErrNoAssay: "No se encontraron ensayos MethyLight válidos. Pruebe flexibilizando Tm, ΔTm, CpGs o cambiando MGB/Estándar.",
+    mlWarnRelaxed: "Sin resultados estrictos en MethyLight; se relajaron filtros de 5' G / CpG / Tm."
+  },
+  it: {
+    methDesc: "Progetta primer e sonde per DNA trattato con bisolfito: BSP (Sanger), MSP (M+U), MS-HRM (con sonda non marcata 3'-C3 opzionale) e MethyLight (sonde qPCR / dPCR).",
+    mshrmUnlabeledLbl: "Sonda non marcata (3'-C3)",
+    mshrmUnlabeledHint: "PCR asimmetrica per picchi di melting CpG specifici",
+    mshrmProbeTitle: "Sonda MS-HRM non marcata (blocco 3'-C3)",
+    mshrmProbeTmMeth: "Tm 100% Meth",
+    mshrmProbeTmUnmeth: "Tm 0% Unmeth",
+    mshrmProbeDelta: "ΔTm Sonda",
+    mshrmProbeAsym: "Rapporto PCR asimmetrica consigliato",
+    mshrmSvgProbe: "Sonda non marcata",
+    mshrmProbeWarnOverlapTm: "Tm sonda ({pt}°C) vicina all'amplicone 0% ({at}°C); i picchi possono sovrapporsi",
+    mshrmProbeWarnNotFound: "Nessuna sonda non marcata idonea trovata per alcuni ampliconi MS-HRM",
+    mshrmMeltProbeCaption: "Picchi a bassa temp.: melting della sonda non marcata | Picchi ad alta temp.: amplicone completo.",
+    mlModeLabel: "Modalità MethyLight",
+    mlModeMOnly: "M-specifico (qPCR)",
+    mlModeDualDpcr: "Sonda duale M+U (dPCR)",
+    mlChemLabel: "Chimica sonda",
+    mlDyeLabel: "Fluorofori (M / U)",
+    mlProbeTmMinLbl: "Tm eff. sonda min (°C)",
+    mlProbeTmMaxLbl: "Tm eff. sonda max (°C)",
+    mlMinDeltaTmLbl: "ΔTm min (Sonda−Primer)",
+    mlProbeMinCpgLbl: "CpG min. in sonda",
+    mlHeading: "Saggi MethyLight proposti (Sonda + Primer)",
+    mlColMProbe: "Sonda M (5'→3')",
+    mlColUProbe: "Sonda U (5'→3')",
+    mlColProbeCpg: "CpG Sonda",
+    mlMProbeCard: "Sonda di idrolisi Metilata (M)",
+    mlUProbeCard: "Sonda di idrolisi Non Metilata (U)",
+    mlSvgProbe: "Sonda MethyLight",
+    mlErrNoAssay: "Nessun saggio MethyLight trovato. Prova ad ampliare Tm, ΔTm, CpG o cambiare MGB/Standard.",
+    mlWarnRelaxed: "Nessun risultato con filtri MethyLight stretti; rilassati vincoli 5' G / CpG / Tm."
+  },
+  zh: {
+    methDesc: "为亚硫酸氢盐处理 DNA 设计引物与探针：支持 BSP（Sanger）、MSP（M+U）、MS-HRM（可选 3'-C3 非标记探针）以及 MethyLight（qPCR / dPCR 甲基化探针法）。",
+    mshrmUnlabeledLbl: "联用非标记探针 (3'-C3)",
+    mshrmUnlabeledHint: "不对称 PCR 分离特定 CpG 的低温熔解峰",
+    mshrmProbeTitle: "MS-HRM 非标记探针 (3'-C3 封闭)",
+    mshrmProbeTmMeth: "100% 甲基化 Tm",
+    mshrmProbeTmUnmeth: "0% 非甲基化 Tm",
+    mshrmProbeDelta: "探针 ΔTm",
+    mshrmProbeAsym: "推荐不对称 PCR 比例",
+    mshrmSvgProbe: "非标记探针",
+    mshrmProbeWarnOverlapTm: "非标记探针 Tm ({pt}°C) 接近 0% 扩增子 Tm ({at}°C)，熔解峰可能重叠",
+    mshrmProbeWarnNotFound: "部分 MS-HRM 扩增子内未找到合适的非标记探针",
+    mshrmMeltProbeCaption: "低温峰：非标记探针局部 CpG 熔解峰 ｜ 高温峰：完整扩增子熔解曲线。",
+    mlModeLabel: "MethyLight 模式",
+    mlModeMOnly: "M 特异性 (qPCR)",
+    mlModeDualDpcr: "M+U 双探针 (dPCR)",
+    mlChemLabel: "探针化学类型",
+    mlDyeLabel: "荧光染料 (M / U)",
+    mlProbeTmMinLbl: "探针有效Tm最小 (°C)",
+    mlProbeTmMaxLbl: "探针有效Tm最大 (°C)",
+    mlMinDeltaTmLbl: "最小 ΔTm (探针−引物)",
+    mlProbeMinCpgLbl: "探针最少 CpG 数",
+    mlHeading: "推荐 MethyLight（甲基化探针 + 引物）组合",
+    mlColMProbe: "M 探针 (5'→3')",
+    mlColUProbe: "U 探针 (5'→3')",
+    mlColProbeCpg: "探针 CpG",
+    mlMProbeCard: "甲基化特异性 (M) 水解探针",
+    mlUProbeCard: "非甲基化特异性 (U) 水解探针",
+    mlSvgProbe: "MethyLight 探针",
+    mlErrNoAssay: "未找到符合条件的 MethyLight 组合，请放宽探针 Tm、ΔTm、最少 CpG 数或切换 MGB/标准探针。",
+    mlWarnRelaxed: "严格条件下未命中 MethyLight 组合，已放宽 5' G / CpG / Tm 限制（请检查 QC 提示）。"
+  },
+  ko: {
+    methDesc: "바이설파이트 변환 DNA용 프라이머·프로브 설계: BSP(Sanger), MSP(M+U), MS-HRM(3'-C3 비표지 프로브 옵션), MethyLight(qPCR / dPCR 메틸화 프로브)를 지원합니다.",
+    mshrmUnlabeledLbl: "비표지 프로브 병용 (3'-C3)",
+    mshrmUnlabeledHint: "비대칭 PCR로 특정 CpG의 저온 융해 피크 분리",
+    mshrmProbeTitle: "MS-HRM 비표지 프로브 (3'-C3 차단)",
+    mshrmProbeTmMeth: "100% Meth Tm",
+    mshrmProbeTmUnmeth: "0% Unmeth Tm",
+    mshrmProbeDelta: "프로브 ΔTm",
+    mshrmProbeAsym: "권장 비대칭 PCR 비율",
+    mshrmSvgProbe: "비표지 프로브",
+    mshrmProbeWarnOverlapTm: "비표지 프로브 Tm ({pt}°C)이 0% 앰플리콘 Tm ({at}°C)에 가까워 피크가 겹칠 수 있습니다",
+    mshrmProbeWarnNotFound: "일부 MS-HRM 앰플리콘 내부에 적합한 비표지 프로브를 찾지 못했습니다",
+    mshrmMeltProbeCaption: "저온 피크: 비표지 프로브 국소 CpG 융해 ｜ 고온 피크: 전체 앰플리콘 융해 곡선.",
+    mlModeLabel: "MethyLight 방식",
+    mlModeMOnly: "M 특이적 (qPCR)",
+    mlModeDualDpcr: "M+U 듀얼 프로브 (dPCR)",
+    mlChemLabel: "프로브 화학 유형",
+    mlDyeLabel: "형광 염료 (M / U)",
+    mlProbeTmMinLbl: "프로브 유효Tm 최소 (°C)",
+    mlProbeTmMaxLbl: "프로브 유효Tm 최대 (°C)",
+    mlMinDeltaTmLbl: "최소 ΔTm (프로브−프라이머)",
+    mlProbeMinCpgLbl: "프로브 최소 CpG 수",
+    mlHeading: "추천 MethyLight (메틸화 프로브 + 프라이머)",
+    mlColMProbe: "M 프로브 (5'→3')",
+    mlColUProbe: "U 프로브 (5'→3')",
+    mlColProbeCpg: "프로브 CpG",
+    mlMProbeCard: "메틸화 특이적 (M) 가수분해 프로브",
+    mlUProbeCard: "비메틸화 특이적 (U) 가수분해 프로브",
+    mlSvgProbe: "MethyLight 프로브",
+    mlErrNoAssay: "조건을 만족하는 MethyLight 조합을 찾지 못했습니다. 프로브 Tm·ΔTm·CpG 수 또는 MGB/표준 전환을 시도하세요.",
+    mlWarnRelaxed: "엄격한 MethyLight 조건에서 결과가 없어 5' G / CpG / Tm 조건을 완화했습니다 (QC 확인 필요)."
+  }
+};
+
+for (const [lang, ext] of Object.entries(METH_PROBE_I18N)) {
+  if (!I18N[lang]) continue;
+  Object.assign(I18N[lang], ext);
+}
+
+const INSILICO_AUTO_I18N = {
+  ja: {
+    insilicoDesc: "手持ちのForward / Reverseプライマー配列（＋任意プローブ）を入力するだけで、対象未入力でも全ゲノム（GRCh38 / GRCh37）から増幅領域・遺伝子・産物長・Tm・共通SNP・予測融解曲線を自動推定します。変異やFASTA配列を指定した詳細検証にも対応しています。",
+    insilicoTargetLbl: "対象 Position / 変異 / 遺伝子 / FASTA 配列 (任意・未入力時はプライマーから全ゲノム自動探索)",
+    insilicoTargetPlaceholder: "空欄のままで全ゲノム自動探索 (GRCh38/GRCh37) ｜ または TP53:c.524G>A, rs1228544607, MGMT promoter, FASTA配列を入力",
+    insilicoSearchingGenome: "プライマー配列から全ゲノム ({asm}) の増幅領域を自動探索中...",
+    insilicoAutoBanner: "全ゲノム自動探索 ({engine} / {asm}) により {n} 件の増幅領域を特定しました。",
+    insilicoAutoCardLocus: "推定遺伝子 / 領域",
+    insilicoAutoNoHit: "全ゲノム自動探索 ({asm}) でこのプライマーペアの増幅産物は検出されませんでした。ビルド (GRCh38/GRCh37) や許容ミスマッチ数を確認するか、下の UCSC In-Silico PCR / Primer-BLAST リンクをご利用ください。",
+    insilicoAutoApiUnavailable: "ブラウザからの全ゲノム検索API接続が制限されたため、オリゴ熱力学QCを表示しています。対象遺伝子・座標を入力するか、下の UCSC In-Silico PCR / Primer-BLAST をご利用ください。",
+    insilicoAutoBisNote: "バイサルファイト変換DNA用のプライマーはC→T変換を含むため、全ゲノム自動探索ではなく対象プロモーター（例: MGMT promoter）や座標・FASTA配列を指定してください。"
+  },
+  en: {
+    insilicoDesc: "Enter your Forward & Reverse primer sequences (and optional probe) to automatically search the whole human genome (GRCh38 / GRCh37) for amplified regions, overlapping genes, amplicon length, Tm, common SNPs, and predicted melt curves — even without specifying a target. You can also supply a variant, locus, or FASTA for targeted verification.",
+    insilicoTargetLbl: "Target position / variant / gene / FASTA (optional; leave blank for automatic genome-wide search)",
+    insilicoTargetPlaceholder: "Leave blank to auto-search GRCh38/GRCh37 genome-wide, or enter TP53:c.524G>A, rs1228544607, MGMT promoter, or FASTA",
+    insilicoSearchingGenome: "Searching {asm} genome-wide for primer binding sites...",
+    insilicoAutoBanner: "Genome-wide auto-discovery ({engine} / {asm}) identified {n} predicted amplicon(s).",
+    insilicoAutoCardLocus: "Detected gene / locus",
+    insilicoAutoNoHit: "No PCR product was found genome-wide ({asm}) for this primer pair. Check genome build or allowed mismatches, or verify via UCSC In-Silico PCR / NCBI Primer-BLAST below.",
+    insilicoAutoApiUnavailable: "Genome-wide primer lookup API was unreachable from the browser; displaying oligo thermodynamic QC. Enter a target gene/coordinate or use the UCSC In-Silico PCR / Primer-BLAST links below.",
+    insilicoAutoBisNote: "Bisulfite-converted primers contain C→T conversions and cannot be aligned against standard unconverted genome indices; please specify a target promoter/region (e.g., MGMT promoter) or FASTA."
+  },
+  de: {
+    insilicoDesc: "Geben Sie Ihre Forward- & Reverse-Primer (und optionale Sonde) ein: Auch ohne Zielangabe durchsucht PrimerLite automatisch das gesamte Genom (GRCh38/GRCh37) nach Amplifikationsbereichen, Genen, Tm, SNPs und Schmelzkurven.",
+    insilicoTargetLbl: "Ziel-Position / Variante / Gen / FASTA (optional; leer = automatische genomweite Suche)",
+    insilicoTargetPlaceholder: "Leer lassen für automatische Genomsuche (GRCh38/GRCh37), oder z. B. TP53:c.524G>A / FASTA eingeben",
+    insilicoSearchingGenome: "Durchsuche {asm} genomweit nach Primer-Bindestellen...",
+    insilicoAutoBanner: "Genomweite Suche ({engine} / {asm}) fand {n} vorhergesagte(s) Amplikon(s).",
+    insilicoAutoCardLocus: "Erkanntes Gen / Locus",
+    insilicoAutoNoHit: "Genomweit ({asm}) wurde kein PCR-Produkt gefunden. Prüfen Sie Genom-Build/Mismatches oder nutzen Sie UCSC In-Silico PCR / Primer-BLAST.",
+    insilicoAutoApiUnavailable: "Genomweite Such-API vom Browser nicht erreichbar; Oligo-QC wird angezeigt. Geben Sie ein Ziel ein oder nutzen Sie UCSC/Primer-BLAST unten.",
+    insilicoAutoBisNote: "Bisulfit-Primer (C→T) können nicht gegen unkonvertierte Genomindizes gesucht werden; bitte Zielpromotor (z. B. MGMT promoter) oder FASTA angeben."
+  },
+  es: {
+    insilicoDesc: "Introduzca sus primers Forward y Reverse (y sonda opcional): incluso sin especificar una diana, busca automáticamente en todo el genoma (GRCh38/GRCh37) la región amplificada, gen, Tm, SNPs y curva de fusión.",
+    insilicoTargetLbl: "Posición / variante / gen / FASTA diana (opcional; vacío = búsqueda automática en todo el genoma)",
+    insilicoTargetPlaceholder: "Deje vacío para búsqueda automática en GRCh38/GRCh37, o indique TP53:c.524G>A, MGMT promoter o FASTA",
+    insilicoSearchingGenome: "Buscando sitios de unión en todo el genoma ({asm})...",
+    insilicoAutoBanner: "La búsqueda genómica ({engine} / {asm}) identificó {n} amplicón(es) predicho(s).",
+    insilicoAutoCardLocus: "Gen / locus detectado",
+    insilicoAutoNoHit: "No se halló ningún producto PCR en todo el genoma ({asm}). Revise el ensamblaje o desajustes, o verifique con UCSC In-Silico PCR / Primer-BLAST.",
+    insilicoAutoApiUnavailable: "La API de búsqueda genómica no estuvo disponible desde el navegador; se muestra el QC de oligos. Indique un gen/coordenada o use los enlaces UCSC/Primer-BLAST.",
+    insilicoAutoBisNote: "Los primers de bisulfito (C→T) requieren indicar un promotor/región diana (p. ej., MGMT promoter) o una secuencia FASTA."
+  },
+  it: {
+    insilicoDesc: "Inserisci i primer Forward e Reverse (e sonda opzionale): anche senza specificare un target, cerca automaticamente nell'intero genoma (GRCh38/GRCh37) regione amplificata, gene, Tm, SNP e curva di melting.",
+    insilicoTargetLbl: "Posizione / variante / gene / FASTA target (opzionale; vuoto = ricerca automatica sull'intero genoma)",
+    insilicoTargetPlaceholder: "Lascia vuoto per ricerca automatica su GRCh38/GRCh37, oppure inserisci TP53:c.524G>A, MGMT promoter o FASTA",
+    insilicoSearchingGenome: "Ricerca siti di legame nell'intero genoma ({asm})...",
+    insilicoAutoBanner: "La ricerca genomica ({engine} / {asm}) ha identificato {n} amplicone/i previsto/i.",
+    insilicoAutoCardLocus: "Gene / locus rilevato",
+    insilicoAutoNoHit: "Nessun prodotto PCR trovato nell'intero genoma ({asm}). Verifica build o mismatch oppure usa UCSC In-Silico PCR / Primer-BLAST.",
+    insilicoAutoApiUnavailable: "API di ricerca genomica non raggiungibile dal browser; mostrato il QC oligo. Inserisci un target o usa i link UCSC/Primer-BLAST qui sotto.",
+    insilicoAutoBisNote: "I primer bisolfito (C→T) richiedono di specificare un promotore/regione target (es. MGMT promoter) o una sequenza FASTA."
+  },
+  zh: {
+    insilicoDesc: "只需输入 Forward / Reverse 引物（及可选探针），即使不填写目标位点，也可在全基因组（GRCh38 / GRCh37）自动检索扩增区域、所属基因、产物长度、Tm、常见 SNP 及预测熔解曲线；亦可指定突变或 FASTA 进行定点验证。",
+    insilicoTargetLbl: "目标 Position / 突变 / 基因 / FASTA 序列 (可选；留空则按引物在全基因组自动检索)",
+    insilicoTargetPlaceholder: "留空即可在 GRCh38/GRCh37 全基因组自动搜索 ｜ 或输入 TP53:c.524G>A、rs1228544607、MGMT promoter 或 FASTA",
+    insilicoSearchingGenome: "正在 {asm} 全基因组中自动检索引物结合位点与扩增区域...",
+    insilicoAutoBanner: "全基因组自动检索 ({engine} / {asm}) 共定位到 {n} 个预测扩增产物。",
+    insilicoAutoCardLocus: "定位基因 / 区域",
+    insilicoAutoNoHit: "在 {asm} 全基因组中未检测到该引物对的扩增产物。请检查基因组版本或允许错配数，或点击下方 UCSC In-Silico PCR / Primer-BLAST 复核。",
+    insilicoAutoApiUnavailable: "浏览器未能访问全基因组检索 API，当前仅展示引物热力学 QC。请输入目标基因/坐标，或使用下方 UCSC / Primer-BLAST 链接。",
+    insilicoAutoBisNote: "亚硫酸氢盐引物含 C→T 转换，无法在常规未转换基因组索引中自动搜索；请指定目标启动子（如 MGMT promoter）或 FASTA 序列。"
+  },
+  ko: {
+    insilicoDesc: "Forward / Reverse 프라이머(및 선택 프로브)만 입력해도 대상 위치를 지정하지 않고 전체 유전체(GRCh38 / GRCh37)에서 증폭 구간, 유전자, 산물 길이, Tm, 공통 SNP 및 예측 융해 곡선을 자동 탐색합니다.",
+    insilicoTargetLbl: "대상 Position / 변이 / 유전자 / FASTA 서열 (선택; 비워 두면 프라이머로 전체 유전체 자동 탐색)",
+    insilicoTargetPlaceholder: "비워 두면 GRCh38/GRCh37 전체 유전체 자동 탐색 ｜ 또는 TP53:c.524G>A, MGMT promoter, FASTA 입력",
+    insilicoSearchingGenome: "{asm} 전체 유전체에서 프라이머 결합 부위와 증폭 구간을 탐색 중...",
+    insilicoAutoBanner: "전체 유전체 자동 탐색 ({engine} / {asm})으로 {n}개의 예측 증폭 산물을 찾았습니다.",
+    insilicoAutoCardLocus: "탐지된 유전자 / 위치",
+    insilicoAutoNoHit: "전체 유전체({asm})에서 해당 프라이머 쌍의 증폭 산물을 찾지 못했습니다. 빌드나 허용 불일치 수를 확인하거나 아래 UCSC / Primer-BLAST를 이용해 주세요.",
+    insilicoAutoApiUnavailable: "브라우저에서 전체 유전체 검색 API 연결이 제한되어 올리고 열역학 QC만 표시합니다. 대상 유전자/좌표를 입력하거나 아래 UCSC / Primer-BLAST 링크를 이용하세요.",
+    insilicoAutoBisNote: "바이설파이트 변환 프라이머(C→T)는 일반 유전체 인덱스로 자동 탐색할 수 없으므로 대상 프로모터(예: MGMT promoter)나 FASTA 서열을 지정해 주세요."
+  }
+};
+
+for (const [lang, ext] of Object.entries(INSILICO_AUTO_I18N)) {
+  if (!I18N[lang]) continue;
+  Object.assign(I18N[lang], ext);
+}
+
 /* ============================================================================
  * 2. MULTI-FORMAT INPUT PARSER
  * ========================================================================== */
@@ -4454,13 +4826,19 @@ async function fetchExonsAndGene(asm, chrom, start, end, preferredGene) {
   );
   if (!Array.isArray(items)) return { exons: [], gene: preferredGene };
   let gene = preferredGene;
+  let fallbackGene = null;
   let canonTx = null;
   for (const it of items) {
-    if (it.feature_type === "gene" && it.biotype === "protein_coding") {
-      if (!gene) gene = it.external_name || it.id;
-      if (!canonTx && it.canonical_transcript) canonTx = String(it.canonical_transcript).split(".")[0];
+    if (it.feature_type === "gene") {
+      if (it.biotype === "protein_coding") {
+        if (!gene) gene = it.external_name || it.id;
+        if (!canonTx && it.canonical_transcript) canonTx = String(it.canonical_transcript).split(".")[0];
+      } else if (!fallbackGene) {
+        fallbackGene = it.external_name || it.id;
+      }
     }
   }
+  if (!gene && fallbackGene) gene = fallbackGene;
   const canonExons = [], otherExons = [], seen = new Set();
   for (const it of items) {
     if (it.feature_type !== "exon") continue;
@@ -5564,7 +5942,8 @@ function designMspPrimers(target, cfg, tFn) {
 
 function renderMethylationSvg(result, item, dict) {
   const { target, ctx, assay } = result;
-  const isSinglePair = assay === "bsp" || assay === "mshrm";
+  const isSinglePair = assay === "bsp" || assay === "mshrm" || assay === "methylight";
+  const hasProbeTrack = (assay === "methylight" && item.mProbeSeq) || (assay === "mshrm" && item.unlabeledProbe);
   const loG = isSinglePair
     ? Math.min(item.ampStart, target.targetStart) - 50
     : Math.min(item.mPair.ampStart, item.uPair.ampStart, target.targetStart) - 50;
@@ -5576,6 +5955,7 @@ function renderMethylationSvg(result, item, dict) {
   const tracks = [];
   if (isSinglePair) {
     tracks.push(["primer", dict.svgTracks.primer]);
+    if (hasProbeTrack) tracks.push(["probe", assay === "methylight" ? dict.mlSvgProbe : dict.mshrmSvgProbe]);
     tracks.push(["amplicon", dict.svgTracks.amplicon]);
   } else {
     tracks.push(["mspM", dict.methSvgM]);
@@ -5624,6 +6004,21 @@ function renderMethylationSvg(result, item, dict) {
 
   if (isSinglePair) {
     drawPrimerPair(item, "primer", "#0969da", "#8250df", "#d0d7de");
+    if (hasProbeTrack) {
+      const pry = yOf("probe") - 6;
+      if (assay === "methylight") {
+        const px1 = xOf(item.probeStart), px2 = Math.max(px1 + 10, xOf(item.probeEnd));
+        parts.push(`<rect x="${px1}" y="${pry}" width="${px2 - px1}" height="14" rx="3" fill="#0d9488"><title>MethyLight M-Probe (${item.mDye}): 5'-${item.mProbeSeq}-3' (Eff. Tm ${item.mProbeTm.effTm}°C, ${item.probeCpgCnt} CpGs)</title></rect>`);
+        const dyeX = ((ctx.strand === "+") === (item.probeStrand === "+")) ? px1 : px2;
+        parts.push(`<circle cx="${dyeX}" cy="${pry + 7}" r="4.5" fill="#1a7f37" stroke="#fff" stroke-width="1.4"><title>5' Fluorophore (${item.mDye}${item.uProbeSeq ? "/" + item.uDye : ""})</title></circle>`);
+      } else if (item.unlabeledProbe) {
+        const up = item.unlabeledProbe;
+        const px1 = xOf(up.genomicStart), px2 = Math.max(px1 + 10, xOf(up.genomicEnd));
+        parts.push(`<rect x="${px1}" y="${pry}" width="${px2 - px1}" height="14" rx="3" fill="#d97706"><title>Unlabeled Probe (3'-C3, ${up.strand}): 5'-${up.seq}-3' (Meth Tm ${up.tmMeth}°C / Unmeth Tm ${up.tmUnmeth}°C)</title></rect>`);
+        const blkX = ((ctx.strand === "+") === (up.strand === "+")) ? px2 : px1;
+        parts.push(`<rect x="${blkX - 3}" y="${pry + 2}" width="6" height="10" rx="1.5" fill="#1f2328"><title>3'-C3 Blocker</title></rect>`);
+      }
+    }
     const ay = yOf("amplicon") - 6;
     parts.push(`<rect x="${xOf(item.ampStart)}" y="${ay}" width="${Math.max(2, xOf(item.ampEnd) - xOf(item.ampStart))}" height="14" rx="3" fill="#d0d7de"><title>${assay.toUpperCase()} Amplicon: ${item.productSize} bp (${item.ampliconCpgCount} CpGs)</title></rect>`);
     if (assay === "bsp") {
@@ -5669,13 +6064,21 @@ function renderMethylationSvg(result, item, dict) {
   // Legend
   const ly = axisY + 34;
   const leg = isSinglePair
-    ? [["#0969da", dict.svgLegend.fwd], ["#8250df", dict.svgLegend.rev], ...(assay === "bsp" ? [["#2da44e", dict.svgLegend.hq]] : []), ["#0d9488", dict.methSvgCpg], ["#14b8a6", dict.methSvgIsland]]
+    ? [
+        ["#0969da", dict.svgLegend.fwd],
+        ["#8250df", dict.svgLegend.rev],
+        ...(assay === "methylight" ? [["#0d9488", dict.mlSvgProbe]] : []),
+        ...(assay === "mshrm" && item.unlabeledProbe ? [["#d97706", dict.mshrmSvgProbe]] : []),
+        ...(assay === "bsp" ? [["#2da44e", dict.svgLegend.hq]] : []),
+        ["#0d9488", dict.methSvgCpg],
+        ["#14b8a6", dict.methSvgIsland]
+      ]
     : [["#cf222e", dict.methSvgM], ["#0969da", dict.methSvgU], ["#0d9488", dict.methSvgCpg], ["#14b8a6", dict.methSvgIsland]];
   let lx = leftPad;
   for (const [col, lbl] of leg) {
     parts.push(`<rect x="${lx}" y="${ly - 9}" width="10" height="10" rx="2" fill="${col}"/>`);
     parts.push(`<text x="${lx + 14}" y="${ly}" font-size="10.5" fill="#57606a">${escapeHtml(lbl)}</text>`);
-    lx += Math.min(145, Math.max(92, lbl.length * 7.2 + 24));
+    lx += Math.min(145, Math.max(88, lbl.length * 6.8 + 24));
   }
 
   parts.push("</svg>");
@@ -5684,10 +6087,13 @@ function renderMethylationSvg(result, item, dict) {
 
 function formatBisulfiteAlignment(result, item, lineWidth = 60) {
   const { ctx, target, assay } = result;
-  const p = (assay === "bsp" || assay === "mshrm") ? item : item.mPair;
+  const p = (assay === "bsp" || assay === "mshrm" || assay === "methylight") ? item : item.mPair;
   const s0 = Math.max(0, p.fwdWorkS0 - 10);
   const e0 = Math.min(ctx.seqLen - 1, p.revWorkE0 + 10);
   const len = e0 - s0 + 1;
+
+  const probeS0 = assay === "methylight" ? item.probeWorkS0 : (item.unlabeledProbe ? item.unlabeledProbe.workS0 : -1);
+  const probeE0 = assay === "methylight" ? item.probeWorkE0 : (item.unlabeledProbe ? item.unlabeledProbe.workE0 : -1);
 
   const orig = ctx.conv.origSeq.slice(s0, e0 + 1);
   const bisM = ctx.conv.methSeq.slice(s0, e0 + 1);
@@ -5704,11 +6110,24 @@ function formatBisulfiteAlignment(result, item, lineWidth = 60) {
     }
     if (wi >= p.fwdWorkS0 && wi <= p.fwdWorkE0) priMark[i] = ">";
     if (wi >= p.revWorkS0 && wi <= p.revWorkE0) priMark[i] = "<";
+    if (probeS0 >= 0 && wi >= probeS0 && wi <= probeE0) priMark[i] = "=";
+  }
+
+  const probeHeader = [];
+  if (assay === "methylight") {
+    probeHeader.push(`M-Probe (${item.chemistry.toUpperCase()}, ${item.probeStrand}): [5'-${item.mDye}]-${item.mProbeSeq}-[${item.quencher}-3'] (Eff. Tm ${item.mProbeTm.effTm}°C, ${item.probeCpgCnt} CpGs)`);
+    if (item.uProbeSeq) {
+      probeHeader.push(`U-Probe (${item.chemistry.toUpperCase()}, ${item.probeStrand}): [5'-${item.uDye}]-${item.uProbeSeq}-[${item.quencher}-3'] (Eff. Tm ${item.uProbeTm.effTm}°C, ${item.probeCpgCnt} CpGs)`);
+    }
+  } else if (assay === "mshrm" && item.unlabeledProbe) {
+    const up = item.unlabeledProbe;
+    probeHeader.push(`Unlabeled Probe (3'-C3, ${up.strand}): 5'-${up.seq}-3'-C3 (Meth Tm ${up.tmMeth}°C / Unmeth Tm ${up.tmUnmeth}°C, ΔTm ${up.deltaTm}°C, ${up.cpgCount} CpGs)`);
   }
 
   const lines = [
     `Bisulfite Alignment (${assay.toUpperCase()}, Strand: ${ctx.strand}, ${target.chrom}:${p.ampStart.toLocaleString()}-${p.ampEnd.toLocaleString()}, ${p.productSize} bp)`,
-    `Legend:  ++ CpG site (CG)   : Converted non-CpG C (C→T)   >>>> Forward primer   <<<< Reverse primer`,
+    ...probeHeader,
+    `Legend:  ++ CpG site (CG)   : Converted non-CpG C (C→T)   >>>> Forward   ${probeS0 >= 0 ? "==== Probe   " : ""}<<<< Reverse`,
     ""
   ];
   for (let off = 0; off < len; off += lineWidth) {
@@ -5727,19 +6146,19 @@ function formatBisulfiteAlignment(result, item, lineWidth = 60) {
 }
 
 function buildMethylationOrderCsv(result, selectedIdx = 0) {
-  const header = ["Oligo_Name","Assay","Strand","Sequence_5to3","Core_Sequence","Length_nt","Tm_C","GC_pct","Product_Size_bp","Primer_CpGs","NonCpG_C_Conv","Assembly","Coordinate","QC_Status"];
+  const header = ["Oligo_Name","Assay","Role","Strand","5prime_Mod","Sequence_5to3","3prime_Mod","Core_Sequence","Length_nt","Tm_C","GC_pct","Product_Size_bp","Oligo_CpGs","NonCpG_C_Conv","Assembly","Coordinate","QC_Status"];
   const rows = [header.join(",")];
   const item = result.pairs[Math.min(selectedIdx, result.pairs.length - 1)];
   if (!item) return "\uFEFF" + rows.join("\n");
   const base = (result.target.displayLabel || result.target.query || "meth").replace(/[^A-Za-z0-9._-]+/g, "_");
   const pushPair = (suffix, p) => {
     rows.push([
-      `${base}_${suffix}_F`, result.assay.toUpperCase(), result.ctx.strand, p.fwdOrderSeq, p.fwdSeq,
+      `${base}_${suffix}_F`, result.assay.toUpperCase(), "Forward Primer", result.ctx.strand, "", p.fwdOrderSeq, "", p.fwdSeq,
       p.fwdOrderSeq.length, p.fwdTm, p.fwdGc, p.productSize, p.fwdCpgCnt, p.fwdNonCpgC,
       result.target.assembly, `${result.target.chrom}:${p.fwdStart}-${p.fwdEnd}`, item.qcStatus
     ].map(csvCell).join(","));
     rows.push([
-      `${base}_${suffix}_R`, result.assay.toUpperCase(), result.ctx.strand, p.revOrderSeq, p.revSeq,
+      `${base}_${suffix}_R`, result.assay.toUpperCase(), "Reverse Primer", result.ctx.strand, "", p.revOrderSeq, "", p.revSeq,
       p.revOrderSeq.length, p.revTm, p.revGc, p.productSize, p.revCpgCnt, p.revNonCpgC,
       result.target.assembly, `${result.target.chrom}:${p.revStart}-${p.revEnd}`, item.qcStatus
     ].map(csvCell).join(","));
@@ -5748,6 +6167,28 @@ function buildMethylationOrderCsv(result, selectedIdx = 0) {
     pushPair("BSP", item);
   } else if (result.assay === "mshrm") {
     pushPair("MSHRM", item);
+    if (item.unlabeledProbe) {
+      const up = item.unlabeledProbe;
+      rows.push([
+        `${base}_MSHRM_UnlabeledProbe`, "MS-HRM", "Unlabeled Probe (Asymmetric PCR)", up.strand, "", up.seq, "3'-C3 spacer", up.seq,
+        up.len, up.tmMeth, up.gc, item.productSize, up.cpgCount, up.nonCpgC,
+        result.target.assembly, `${result.target.chrom}:${up.genomicStart}-${up.genomicEnd}`, item.qcStatus
+      ].map(csvCell).join(","));
+    }
+  } else if (result.assay === "methylight") {
+    pushPair("MethyLight", item);
+    rows.push([
+      `${base}_MethyLight_M_Probe`, "METHYLIGHT", "Methylated Probe (M)", item.probeStrand, item.mDye, item.mProbeSeq, item.quencher, item.mProbeSeq,
+      item.mProbeSeq.length, item.mProbeTm.effTm, item.probeGc, item.productSize, item.probeCpgCnt, item.probeNonCpgC,
+      result.target.assembly, `${result.target.chrom}:${item.probeStart}-${item.probeEnd}`, item.qcStatus
+    ].map(csvCell).join(","));
+    if (item.uProbeSeq) {
+      rows.push([
+        `${base}_MethyLight_U_Probe`, "METHYLIGHT", "Unmethylated Probe (U)", item.probeStrand, item.uDye, item.uProbeSeq, item.quencher, item.uProbeSeq,
+        item.uProbeSeq.length, item.uProbeTm.effTm, item.uProbeGc, item.productSize, item.probeCpgCnt, item.probeNonCpgC,
+        result.target.assembly, `${result.target.chrom}:${item.uProbeStart}-${item.uProbeEnd}`, item.qcStatus
+      ].map(csvCell).join(","));
+    }
   } else {
     pushPair("MSP_M", item.mPair);
     pushPair("MSP_U", item.uPair);
@@ -6313,28 +6754,37 @@ function classifySnpMeltClass(ref, alt) {
 }
 
 function renderMeltCurveSvg(curves) {
-  // curves: [{ label, color, tm, width, isHet?, tm2? }]
-  const tms = curves.flatMap(c => (c.tm2 != null ? [c.tm, c.tm2] : [c.tm]));
+  // curves: [{ label, color, tm, width, isHet?, isMix50?, tm2?, probeTm?, probeTm2? }]
+  const tms = curves.flatMap(c => [c.tm, c.tm2, c.probeTm, c.probeTm2].filter(v => v != null));
   const tMin = Math.floor(Math.min(...tms) - 4.5);
   const tMax = Math.ceil(Math.max(...tms) + 4.5);
   const span = Math.max(4, tMax - tMin);
-  const steps = 120;
+  const steps = Math.min(200, Math.max(120, Math.round(span * 6)));
 
   const evalF = (c, T) => {
     const k = c.width || 0.45;
+    let ampF;
     if (c.isHet && c.tm2 != null) {
       // Heterozygote: 25% homoduplex WT + 25% homoduplex MUT + 50% destabilized heteroduplex (-1.1°C)
       const tHet = Math.min(c.tm, c.tm2) - 1.1;
-      return (
+      ampF = (
         0.25 / (1 + Math.exp((T - c.tm) / k)) +
         0.25 / (1 + Math.exp((T - c.tm2) / k)) +
         0.50 / (1 + Math.exp((T - tHet) / (k * 1.35)))
       );
+    } else if (c.isMix50 && c.tm2 != null) {
+      ampF = 0.5 / (1 + Math.exp((T - c.tm) / k)) + 0.5 / (1 + Math.exp((T - c.tm2) / k));
+    } else {
+      ampF = 1.0 / (1 + Math.exp((T - c.tm) / k));
     }
-    if (c.isMix50 && c.tm2 != null) {
-      return 0.5 / (1 + Math.exp((T - c.tm) / k)) + 0.5 / (1 + Math.exp((T - c.tm2) / k));
+    if (c.probeTm != null) {
+      const kp = 0.65;
+      const probeF = (c.isMix50 && c.probeTm2 != null)
+        ? 0.5 / (1 + Math.exp((T - c.probeTm) / kp)) + 0.5 / (1 + Math.exp((T - c.probeTm2) / kp))
+        : 1.0 / (1 + Math.exp((T - c.probeTm) / kp));
+      return 0.72 * ampF + 0.28 * probeF;
     }
-    return 1.0 / (1 + Math.exp((T - c.tm) / k));
+    return ampF;
   };
 
   const W = 800, padL = 56, padR = 24, plotW = W - padL - padR;
@@ -6605,11 +7055,435 @@ function designHrmPrimers(target, cfg, tFn) {
   };
 }
 
+function designMsHrmUnlabeledProbe(ctx, target, fwdWorkE0, revWorkS0, fwdSeq, revSeq, ampTmUnmeth, cfg) {
+  // Design a 3'-blocked unlabeled internal probe (18-32 nt) for asymmetric-PCR MS-HRM
+  const lo = fwdWorkE0 + 3;
+  const hi = revWorkS0 - 3;
+  if (hi - lo + 1 < 18) return null;
+
+  const search = (useSnpMask, maxTmGap) => {
+    const cands = [];
+    for (let s0 = lo; s0 <= hi - 17; s0++) {
+      for (let len = 18; len <= 32; len++) {
+        const e0 = s0 + len - 1;
+        if (e0 > hi) break;
+        let bad = false;
+        for (let k = s0; k <= e0; k++) {
+          if ((useSnpMask && ctx.snpMask[k]) || ctx.conv.origSeq[k] === "N") { bad = true; break; }
+        }
+        if (bad) continue;
+
+        const cpgCount = countPrimerCpGOverlap(ctx.conv.isCpgC, s0, e0);
+        if (cpgCount < 1 || cpgCount > 5) continue;
+        // Prefer CpG away from the extreme 2 nt edges for maximal mismatch destabilization
+        const edgeCpg = count3pCpG(ctx.conv.isCpgC, s0, e0, false, 2) + count3pCpG(ctx.conv.isCpgC, s0, e0, true, 2);
+        const innerCpg = Math.max(0, cpgCount - edgeCpg);
+        const nonCpgC = countRange(ctx.nonCpgPref, s0, e0);
+
+        const senseSeq = ctx.conv.methSeq.slice(s0, e0 + 1);
+        for (const strand of ["+", "-"]) {
+          const seq = strand === "+" ? senseSeq : reverseComplement(senseSeq);
+          if (maxHomopolymerRun(seq) > 5) continue;
+          const gc = calcGcPercent(seq);
+          if (gc < 20 || gc > 78) continue;
+
+          const tmMeth = Number(calcTm(seq, 50.0, 1.5, 0.2, 200.0).toFixed(2));
+          if (tmMeth < 52 || tmMeth > 76) continue;
+          if (tmMeth > ampTmUnmeth - maxTmGap) continue;
+
+          const hpTm = calcHairpinTm(seq);
+          if (hpTm > 50) continue;
+          const hdTm = calcDimerTm(seq, seq);
+          if (hdTm > 50) continue;
+          const hetFP = calcDimerTm(fwdSeq, seq);
+          const hetRP = calcDimerTm(revSeq, seq);
+          if (Math.max(hetFP, hetRP) > 50) continue;
+
+          // Sense (+) probe creates destabilizing C·A mismatches on unmethylated strands (~4.2°C/CpG at 24 nt);
+          // Antisense (-) probe creates G·T wobble mismatches (~2.2°C/CpG at 24 nt).
+          const perCpgDrop = (strand === "+" ? 4.2 : 2.2) * (24 / len);
+          const effCpg = innerCpg + edgeCpg * 0.45;
+          const rawDrop = Math.min(18.0, effCpg * perCpgDrop);
+          const tmUnmeth = Number(Math.max(38.0, tmMeth - rawDrop).toFixed(2));
+          const deltaTm = Number((tmMeth - tmUnmeth).toFixed(2));
+
+          const penalty =
+            Math.abs(tmMeth - 64.0) * 0.8 +
+            Math.abs(len - 24) * 0.25 +
+            (strand === "-" ? 2.8 : 0) +
+            edgeCpg * 1.4 -
+            Math.min(deltaTm, 12.0) * 0.9 -
+            Math.min(cpgCount, 3) * 0.8 +
+            Math.max(0, hpTm - 36) * 0.1 +
+            Math.max(0, Math.max(hetFP, hetRP) - 36) * 0.1;
+
+          cands.push({
+            s0, e0, strand, seq, len,
+            gc: Number(gc.toFixed(1)),
+            cpgCount, nonCpgC,
+            tmMeth, tmUnmeth, deltaTm,
+            hpTm, hdTm, hetFP, hetRP,
+            mismatchType: strand === "+" ? "C·A" : "G·T",
+            asymRatio: strand === "+" ? "Fwd : Rev = 1 : 5–10 (Excess Rev)" : "Fwd : Rev = 5–10 : 1 (Excess Fwd)",
+            penalty
+          });
+        }
+      }
+    }
+    cands.sort((a, b) => a.penalty - b.penalty);
+    return cands[0] || null;
+  };
+
+  const best = search(cfg.maskCommonSnps, 3.0) || search(false, 1.0) || search(false, -3.0);
+  if (!best) return null;
+  const [gStart, gEnd] = workSpanToGenomic(best.s0, best.e0, ctx.seqLen, target.templateStart, ctx.strand);
+  return {
+    seq: best.seq,
+    orderSeq: `${best.seq}-[3'-C3]`,
+    strand: best.strand,
+    len: best.len,
+    gc: best.gc,
+    cpgCount: best.cpgCount,
+    nonCpgC: best.nonCpgC,
+    tmMeth: best.tmMeth,
+    tmUnmeth: best.tmUnmeth,
+    deltaTm: best.deltaTm,
+    hpTm: best.hpTm,
+    hdTm: best.hdTm,
+    mismatchType: best.mismatchType,
+    asymRatio: best.asymRatio,
+    workS0: best.s0,
+    workE0: best.e0,
+    genomicStart: gStart,
+    genomicEnd: gEnd
+  };
+}
+
+function designMethyLightAssay(target, cfg, tFn) {
+  // MethyLight (Eads et al., NAR 2000) & Methylation Dual-Probe dPCR (M + U TaqMan/MGB probes)
+  const warnings = [...(target.warnings || [])];
+  const ctx = buildBisulfiteWorkingContext(target, cfg.strand);
+  const mlMode = cfg.mlMode || "m_only"; // "m_only" (qPCR MethyLight) | "dual_dpcr" (M+U dual-probe dPCR)
+  const chem = cfg.mlChem || "mgb";
+  const [mDye, uDye] = (cfg.mlDye || "FAM/VIC").split("/");
+  const quencher = chem === "mgb" ? "MGB-NFQ" : "BHQ1";
+  const pLenMin = chem === "mgb" ? 14 : 20;
+  const pLenMax = chem === "mgb" ? 23 : 32;
+  const pLenOpt = chem === "mgb" ? 18 : 25;
+  const pTmMin = cfg.mlProbeTmMin || 66.0;
+  const pTmMax = cfg.mlProbeTmMax || 73.5;
+  const pTmOpt = (pTmMin + pTmMax) / 2.0;
+  const minDeltaTm = cfg.mlMinDeltaTm || 6.0;
+  const minProbeCpg = cfg.mlProbeMinCpg || 2;
+
+  const enumMlProbes = (reqCpg, forbid5pG, tmPad, useSnpMask) => {
+    const lo = Math.max(20, ctx.targetWorkStart0 - 60);
+    const hi = Math.min(ctx.seqLen - 21, ctx.targetWorkEnd0 + 60);
+    const cands = [];
+    for (let s0 = lo; s0 <= hi - pLenMin + 1; s0++) {
+      for (let len = pLenMin; len <= pLenMax; len++) {
+        const e0 = s0 + len - 1;
+        if (e0 > hi) break;
+        let bad = false;
+        for (let k = s0; k <= e0; k++) {
+          if ((useSnpMask && ctx.snpMask[k]) || ctx.conv.origSeq[k] === "N") { bad = true; break; }
+        }
+        if (bad) continue;
+
+        const cpgCnt = countPrimerCpGOverlap(ctx.conv.isCpgC, s0, e0);
+        if (cpgCnt < reqCpg) continue;
+        const nonCpgCnt = countRange(ctx.nonCpgPref, s0, e0);
+        if (nonCpgCnt < 1) continue;
+
+        const mSense = ctx.conv.methSeq.slice(s0, e0 + 1);
+        for (const strand of ["+", "-"]) {
+          const mSeq = strand === "+" ? mSense : reverseComplement(mSense);
+          const has5pG = mSeq[0] === "G";
+          if (forbid5pG && has5pG) continue;
+          if (mSeq.includes("GGGG") || maxHomopolymerRun(mSeq) > 5) continue;
+
+          const gc = calcGcPercent(mSeq);
+          if (gc < 20 || gc > 80) continue;
+
+          let cCnt = 0, gCnt = 0;
+          for (let i = 0; i < mSeq.length; i++) {
+            if (mSeq[i] === "C") cCnt++;
+            else if (mSeq[i] === "G") gCnt++;
+          }
+          const gGtC = gCnt > cCnt;
+
+          const mTm = calcEffectiveProbeTm(mSeq, chem);
+          if (mTm.effTm < pTmMin - tmPad || mTm.effTm > pTmMax + tmPad) continue;
+
+          const hpTm = calcHairpinTm(mSeq);
+          if (hpTm > 52) continue;
+          const hdTm = calcDimerTm(mSeq, mSeq);
+          if (hdTm > 52) continue;
+
+          // In dual_dpcr mode, design a Tm-matched U-probe over the same CpG locus (allowing 0-5 nt extension to compensate for C->T Tm drop)
+          let uSeq = null, uTm = null, uS0 = s0, uE0 = e0, uGc = null, uHas5pG = false;
+          if (mlMode === "dual_dpcr") {
+            let bestU = null;
+            for (let extL = 0; extL <= 4; extL++) {
+              for (let extR = 0; extR <= 4; extR++) {
+                const us = s0 - extL, ue = e0 + extR;
+                const uLen = ue - us + 1;
+                if (us < 18 || ue > ctx.seqLen - 19 || uLen > pLenMax + 6) continue;
+                const uSub = ctx.conv.unmethSeq.slice(us, ue + 1);
+                const seqU = strand === "+" ? uSub : reverseComplement(uSub);
+                if (forbid5pG && seqU[0] === "G") continue;
+                if (maxHomopolymerRun(seqU) > 6) continue;
+                const tmU = calcEffectiveProbeTm(seqU, chem);
+                const diff = Math.abs(tmU.effTm - mTm.effTm);
+                const uPen = diff * 1.5 + (extL + extR) * 0.25 + (seqU[0] === "G" ? 6 : 0);
+                if (!bestU || uPen < bestU.uPen) {
+                  bestU = { seqU, tmU, us, ue, diff, uPen, gcU: Number(calcGcPercent(seqU).toFixed(1)), has5pG: seqU[0] === "G" };
+                }
+              }
+            }
+            if (!bestU) continue;
+            uSeq = bestU.seqU;
+            uTm = bestU.tmU;
+            uS0 = bestU.us;
+            uE0 = bestU.ue;
+            uGc = bestU.gcU;
+            uHas5pG = bestU.has5pG;
+          }
+
+          const pen =
+            Math.abs(mTm.effTm - pTmOpt) * 0.9 +
+            Math.abs(len - pLenOpt) * 0.2 +
+            (gGtC ? 2.5 : 0) +
+            (has5pG || uHas5pG ? 8.0 : 0) -
+            Math.min(cpgCnt, 4) * 1.4 -
+            Math.min(nonCpgCnt, 5) * 0.25 +
+            (uTm ? Math.abs(mTm.effTm - uTm.effTm) * 0.5 : 0) +
+            Math.max(0, hpTm - 38) * 0.1 +
+            Math.max(0, hdTm - 38) * 0.1;
+
+          cands.push({
+            s0, e0, strand, mSeq, mTm, gc: Number(gc.toFixed(1)),
+            cCnt, gCnt, gGtC, has5pG: has5pG || uHas5pG,
+            cpgCnt, nonCpgCnt, hpTm, hdTm,
+            uSeq, uTm, uS0, uE0, uGc, pen
+          });
+        }
+      }
+    }
+    cands.sort((a, b) => a.pen - b.pen);
+    return cands.slice(0, 50);
+  };
+
+  const enumMlPrimers = (prLo, prHi, isRev, minNonCpg, priMode, useSnpMask) => {
+    // priMode: "m_specific" (>=1 CpG, methSeq) | "unbiased" (0 CpG, unmethSeq) | "degenerate" (<=1 CpG with Y/R)
+    const lo = isRev ? prHi + 2 : Math.max(0, prHi - cfg.prodMax + cfg.lenMin);
+    const hi = isRev ? Math.min(ctx.seqLen - 1, prLo + cfg.prodMax - cfg.lenMin) : prLo - 2;
+    const cands = [];
+    for (let s0 = lo; s0 <= hi - cfg.lenMin + 1; s0++) {
+      for (let len = cfg.lenMin; len <= cfg.lenMax; len++) {
+        const e0 = s0 + len - 1;
+        if (e0 > hi) break;
+        let bad = false;
+        for (let k = s0; k <= e0; k++) {
+          if ((useSnpMask && ctx.snpMask[k]) || ctx.conv.origSeq[k] === "N") { bad = true; break; }
+        }
+        if (bad) continue;
+
+        const cpgCnt = countPrimerCpGOverlap(ctx.conv.isCpgC, s0, e0);
+        if (priMode === "m_specific" && cpgCnt < 1) continue;
+        if (priMode === "unbiased" && cpgCnt > 0) continue;
+        if (priMode === "degenerate") {
+          if (cpgCnt > 1) continue;
+          if (cpgCnt > 0 && count3pCpG(ctx.conv.isCpgC, s0, e0, isRev, 5) > 0) continue;
+        }
+        const nonCpgCnt = countRange(ctx.nonCpgPref, s0, e0);
+        if (nonCpgCnt < minNonCpg) continue;
+
+        let seq, cleanSeq;
+        if (priMode === "m_specific") {
+          const sub = ctx.conv.methSeq.slice(s0, e0 + 1);
+          seq = isRev ? reverseComplement(sub) : sub;
+          cleanSeq = seq;
+        } else {
+          seq = makeBspPrimerSeq(ctx.conv, s0, e0, isRev);
+          cleanSeq = seq.replace(/Y/g, "T").replace(/R/g, "A");
+        }
+        if (maxHomopolymerRun(cleanSeq) > cfg.maxPolyX) continue;
+        const gc = calcGcPercent(cleanSeq);
+        if (gc < 18 || gc > 75) continue;
+        const tm = calcTmDegenerate(seq);
+        if (tm < cfg.tmMin || tm > cfg.tmMax) continue;
+        const hpTm = calcHairpinTm(cleanSeq);
+        if (hpTm > 50) continue;
+        const hdTm = calcDimerTm(cleanSeq, cleanSeq);
+        if (hdTm > 50) continue;
+
+        const cpg3p = count3pCpG(ctx.conv.isCpgC, s0, e0, isRev, 5);
+        const gapToProbe = isRev ? (s0 - prHi - 1) : (prLo - e0 - 1);
+        const pen =
+          Math.abs(tm - cfg.tmOpt) * 1.0 +
+          Math.abs(len - cfg.lenOpt) * 0.2 +
+          (priMode === "m_specific" ? -Math.min(cpg3p, 2) * 1.5 - Math.min(cpgCnt, 3) * 0.8 : cpgCnt * 4.0) -
+          Math.min(nonCpgCnt, 6) * 0.2 +
+          (gapToProbe > 35 ? (gapToProbe - 35) * 0.03 : 0);
+
+        cands.push({ s0, e0, len, seq, cleanSeq, tm, gc, hpTm, hdTm, cpgCnt, cpg3p, nonCpgCnt, gapToProbe, pen });
+      }
+    }
+    cands.sort((a, b) => a.pen - b.pen);
+    return cands.slice(0, 40);
+  };
+
+  const runSearch = (reqCpg, forbid5pG, tmPad, minNonCpg, priMode, deltaFloor, useSnpMask) => {
+    const probes = enumMlProbes(reqCpg, forbid5pG, tmPad, useSnpMask);
+    const raw = [];
+    for (const pr of probes) {
+      const prLo = Math.min(pr.s0, pr.uS0);
+      const prHi = Math.max(pr.e0, pr.uE0);
+      const fCands = enumMlPrimers(prLo, prHi, false, minNonCpg, priMode, useSnpMask);
+      const rCands = enumMlPrimers(prLo, prHi, true, minNonCpg, priMode, useSnpMask);
+      if (!fCands.length || !rCands.length) continue;
+
+      let best = null;
+      for (const f of fCands.slice(0, 22)) {
+        for (const r of rCands.slice(0, 22)) {
+          const prodSize = r.e0 - f.s0 + 1;
+          if (prodSize < cfg.prodMin || prodSize > cfg.prodMax) continue;
+          const tmDiff = Math.abs(f.tm - r.tm);
+          if (tmDiff > cfg.maxTmDiff) continue;
+          const maxPriTm = Math.max(f.tm, r.tm);
+          const minProbeEff = pr.uTm ? Math.min(pr.mTm.effTm, pr.uTm.effTm) : pr.mTm.effTm;
+          const probeMinusPri = minProbeEff - maxPriTm;
+          if (probeMinusPri < deltaFloor) continue;
+
+          const hetFR = calcDimerTm(f.cleanSeq, r.cleanSeq);
+          if (hetFR > 50) continue;
+          const hetFP = calcDimerTm(f.cleanSeq, pr.mSeq);
+          const hetRP = calcDimerTm(r.cleanSeq, pr.mSeq);
+          if (Math.max(hetFP, hetRP) > 52) continue;
+
+          const totalPen =
+            pr.pen * 1.4 + f.pen + r.pen +
+            tmDiff * 1.0 +
+            Math.abs(prodSize - cfg.prodOpt) * 0.025 +
+            Math.abs(probeMinusPri - 9.0) * 0.25 +
+            Math.max(0, hetFR - 36) * 0.1;
+          if (!best || totalPen < best.totalPen) {
+            best = { pr, f, r, prodSize, tmDiff, probeMinusPri, hetFR, hetFP, hetRP, totalPen, priMode };
+          }
+        }
+      }
+      if (best) raw.push(best);
+    }
+    raw.sort((a, b) => a.totalPen - b.totalPen);
+    const picked = [];
+    for (const it of raw) {
+      if (picked.some(x => Math.abs(x.pr.s0 - it.pr.s0) < 6 && Math.abs(x.f.s0 - it.f.s0) < 6)) continue;
+      picked.push(it);
+      if (picked.length >= cfg.numReturn) break;
+    }
+    return picked;
+  };
+
+  const primaryPriMode = mlMode === "dual_dpcr" ? "unbiased" : "m_specific";
+  let hits = runSearch(minProbeCpg, true, 0, cfg.minNonCpgC, primaryPriMode, minDeltaTm, cfg.maskCommonSnps);
+  if (!hits.length && cfg.minNonCpgC > 2) {
+    hits = runSearch(minProbeCpg, true, 1.5, 2, primaryPriMode, Math.max(4.0, minDeltaTm - 1.5), cfg.maskCommonSnps);
+    if (hits.length) warnings.push(tFn("methWarnNonCpgRelax", { from: cfg.minNonCpgC, to: 2 }));
+  }
+  if (!hits.length && mlMode === "m_only") {
+    hits = runSearch(Math.max(1, minProbeCpg - 1), false, 2.5, 2, "m_specific", 3.5, false);
+    if (hits.length) warnings.push(tFn("mlWarnRelaxed"));
+  }
+  if (!hits.length) {
+    hits = runSearch(Math.max(1, minProbeCpg - 1), false, 3.0, 2, "degenerate", 3.0, false);
+    if (hits.length) warnings.push(tFn("mlWarnRelaxed"));
+  }
+
+  const pairs = hits.map((h, idx) => {
+    const [fGs, fGe] = workSpanToGenomic(h.f.s0, h.f.e0, ctx.seqLen, target.templateStart, ctx.strand);
+    const [rGs, rGe] = workSpanToGenomic(h.r.s0, h.r.e0, ctx.seqLen, target.templateStart, ctx.strand);
+    const [pGs, pGe] = workSpanToGenomic(h.pr.s0, h.pr.e0, ctx.seqLen, target.templateStart, ctx.strand);
+    const [upGs, upGe] = workSpanToGenomic(h.pr.uS0, h.pr.uE0, ctx.seqLen, target.templateStart, ctx.strand);
+    const ampStart = Math.min(fGs, rGs), ampEnd = Math.max(fGe, rGe);
+
+    const cpgCoords = [];
+    for (const ci of ctx.cpgSitesWork0) {
+      if (ci >= h.f.s0 && ci + 1 <= h.r.e0) {
+        const [gs, ge] = workSpanToGenomic(ci, ci + 1, ctx.seqLen, target.templateStart, ctx.strand);
+        cpgCoords.push({ workIdx0: ci, genomicStart: gs, genomicEnd: ge });
+      }
+    }
+
+    const qcFlags = [];
+    if (h.pr.has5pG) qcFlags.push(tFn("probeWarn5pG"));
+    if (h.pr.gGtC) qcFlags.push(tFn("probeWarnGgtC"));
+    if (h.probeMinusPri < 6.5) qcFlags.push(tFn("probeWarnDeltaTmLow", { d: h.probeMinusPri.toFixed(1) }));
+    if (h.f.nonCpgCnt < 3) qcFlags.push(tFn("methWarnLowNonCpg", { dir: "Fwd", n: h.f.nonCpgCnt }));
+    if (h.r.nonCpgCnt < 3) qcFlags.push(tFn("methWarnLowNonCpg", { dir: "Rev", n: h.r.nonCpgCnt }));
+    if (mlMode === "dual_dpcr" && (h.tmDiff > 1.5 || Math.max(h.f.hpTm, h.r.hpTm, h.hetFR) >= 45)) {
+      qcFlags.push(tFn("dpcrRainWarn", { d: h.tmDiff.toFixed(2) }));
+    }
+
+    return {
+      rank: idx + 1,
+      assay: "methylight",
+      mlMode,
+      chemistry: chem,
+      mDye, uDye, quencher,
+      penalty: Number(h.totalPen.toFixed(2)),
+      probeStrand: h.pr.strand,
+      probeWorkS0: h.pr.s0, probeWorkE0: h.pr.e0,
+      probeStart: pGs, probeEnd: pGe,
+      uProbeStart: upGs, uProbeEnd: upGe,
+      mProbeSeq: h.pr.mSeq,
+      uProbeSeq: h.pr.uSeq,
+      mProbeTm: h.pr.mTm,
+      uProbeTm: h.pr.uTm,
+      probeGc: h.pr.gc,
+      uProbeGc: h.pr.uGc,
+      probeCpgCnt: h.pr.cpgCnt,
+      probeNonCpgC: h.pr.nonCpgCnt,
+      probeHairpinTm: h.pr.hpTm,
+      probeHomodimerTm: h.pr.hdTm,
+      probeMinusPriTm: Number(h.probeMinusPri.toFixed(2)),
+      fwdSeq: h.f.seq, revSeq: h.r.seq,
+      fwdOrderSeq: h.f.seq, revOrderSeq: h.r.seq,
+      fwdWorkS0: h.f.s0, fwdWorkE0: h.f.e0,
+      revWorkS0: h.r.s0, revWorkE0: h.r.e0,
+      fwdStart: fGs, fwdEnd: fGe, revStart: rGs, revEnd: rGe,
+      ampStart, ampEnd,
+      fwdLen: h.f.len, revLen: h.r.len,
+      fwdTm: Number(h.f.tm.toFixed(2)), revTm: Number(h.r.tm.toFixed(2)),
+      tmDiff: Number(h.tmDiff.toFixed(2)),
+      fwdGc: Number(h.f.gc.toFixed(1)), revGc: Number(h.r.gc.toFixed(1)),
+      fwdNonCpgC: h.f.nonCpgCnt, revNonCpgC: h.r.nonCpgCnt,
+      fwdCpgCnt: h.f.cpgCnt, revCpgCnt: h.r.cpgCnt,
+      gapFwdToProbe: h.f.gapToProbe,
+      gapProbeToRev: h.r.gapToProbe,
+      productSize: h.prodSize,
+      ampliconCpgCount: cpgCoords.length,
+      cpgCoords,
+      fwdHairpinTm: h.f.hpTm, revHairpinTm: h.r.hpTm,
+      fwdHomodimerTm: h.f.hdTm, revHomodimerTm: h.r.hdTm,
+      heterodimerTm: h.hetFR,
+      qcFlags,
+      qcStatus: qcFlags.length ? "WARN" : "PASS"
+    };
+  });
+
+  return {
+    assay: "methylight", target, cfg, ctx, pairs, warnings,
+    error: pairs.length ? null : tFn("mlErrNoAssay")
+  };
+}
+
 function designMsHrmPrimers(target, cfg, tFn) {
-  // Wojdacz & Dobrovic (2007, NAR) Methylation-Sensitive HRM primer design
+  // Wojdacz & Dobrovic (2007, NAR) Methylation-Sensitive HRM primer design + optional 3'-blocked unlabeled probe
   const warnings = [...(target.warnings || [])];
   const ctx = buildBisulfiteWorkingContext(target, cfg.strand);
   const classicMode = cfg.mshrmCpgMode !== "unbiased";
+  const wantUnlabeledProbe = !!cfg.mshrmUnlabeledProbe;
 
   const enumerateSide = (isRev, minNonCpg, reqCpgMin, reqCpgMax, useSnpMask) => {
     const { conv, seqLen, snpMask, nonCpgPref, targetWorkStart0, targetWorkEnd0 } = ctx;
@@ -6666,10 +7540,11 @@ function designMsHrmPrimers(target, cfg, tFn) {
   const trySearch = (mNonCpg, reqMin, reqMax, uSnp) => {
     const fCands = enumerateSide(false, mNonCpg, reqMin, reqMax, uSnp);
     const rCands = enumerateSide(true, mNonCpg, reqMin, reqMax, uSnp);
+    const minInnerGap = wantUnlabeledProbe ? 24 : 10;
     const raw = [];
     for (const f of fCands) {
       for (const r of rCands) {
-        if (r.s0 <= f.e0 + 10) continue;
+        if (r.s0 <= f.e0 + minInnerGap) continue;
         const prodSize = r.e0 - f.s0 + 1;
         if (prodSize < cfg.prodMin || prodSize > cfg.prodMax) continue;
         if (r.s0 < ctx.targetWorkStart0 || f.e0 > ctx.targetWorkEnd0) continue;
@@ -6713,7 +7588,6 @@ function designMsHrmPrimers(target, cfg, tFn) {
   const reqMax = classicMode ? 2 : 0;
   let hits = trySearch(cfg.minNonCpgC, reqMin, reqMax, cfg.maskCommonSnps);
   if (!hits.length && classicMode) {
-    // Allow 0-2 CpGs if strict 1-2 CpGs on BOTH primers had no hits
     hits = trySearch(Math.min(cfg.minNonCpgC, 3), 0, 2, cfg.maskCommonSnps);
   }
   if (!hits.length) {
@@ -6721,6 +7595,7 @@ function designMsHrmPrimers(target, cfg, tFn) {
     if (hits.length) warnings.push(tFn("methWarnNonCpgRelax", { from: cfg.minNonCpgC, to: 2 }));
   }
 
+  let anyMissingProbe = false;
   const pairs = hits.map((h, idx) => {
     const [fGs, fGe] = workSpanToGenomic(h.f.s0, h.f.e0, ctx.seqLen, target.templateStart, ctx.strand);
     const [rGs, rGe] = workSpanToGenomic(h.r.s0, h.r.e0, ctx.seqLen, target.templateStart, ctx.strand);
@@ -6731,10 +7606,18 @@ function designMsHrmPrimers(target, cfg, tFn) {
         cpgCoords.push({ workIdx0: ci, genomicStart: gs, genomicEnd: ge });
       }
     }
+    const unlabeledProbe = wantUnlabeledProbe
+      ? designMsHrmUnlabeledProbe(ctx, target, h.f.e0, h.r.s0, h.f.seq, h.r.seq, h.tm0, cfg)
+      : null;
+    if (wantUnlabeledProbe && !unlabeledProbe) anyMissingProbe = true;
+
     const qcFlags = [];
     if (h.deltaTmMeth < 2.0) qcFlags.push(tFn("mshrmWarnLowDelta", { d: h.deltaTmMeth.toFixed(1) }));
     if (h.f.nonCpgCnt < 3) qcFlags.push(tFn("methWarnLowNonCpg", { dir: "Fwd", n: h.f.nonCpgCnt }));
     if (h.r.nonCpgCnt < 3) qcFlags.push(tFn("methWarnLowNonCpg", { dir: "Rev", n: h.r.nonCpgCnt }));
+    if (unlabeledProbe && unlabeledProbe.tmMeth >= h.tm0 - 2.0) {
+      qcFlags.push(tFn("mshrmProbeWarnOverlapTm", { pt: unlabeledProbe.tmMeth.toFixed(1), at: h.tm0.toFixed(1) }));
+    }
 
     return {
       rank: idx + 1,
@@ -6755,6 +7638,7 @@ function designMsHrmPrimers(target, cfg, tFn) {
       productSize: h.prodSize,
       ampliconCpgCount: h.innerCpgs,
       tmUnmeth: h.tm0, tmMeth: h.tm100, deltaTmMeth: h.deltaTmMeth,
+      unlabeledProbe,
       cpgCoords,
       fwdHairpinTm: h.f.hpTm, revHairpinTm: h.r.hpTm,
       fwdHomodimerTm: h.f.hdTm, revHomodimerTm: h.r.hdTm,
@@ -6763,6 +7647,7 @@ function designMsHrmPrimers(target, cfg, tFn) {
       qcStatus: qcFlags.length ? "WARN" : "PASS"
     };
   });
+  if (anyMissingProbe) warnings.push(tFn("mshrmProbeWarnNotFound"));
 
   return {
     assay: "mshrm", target, cfg, ctx, pairs, warnings,
@@ -7188,10 +8073,12 @@ function simulateInsilicoPcr(fwdRaw, revRaw, probeRaw, target, opts, tFn) {
       }
     }
 
-    // Common SNP overlaps
-    const otherSnps = (target.commonSnps || []).filter(
-      s => !(s.start <= target.targetEnd && s.end >= target.targetStart)
-    );
+    // Common SNP overlaps (keep all SNPs when target was auto-discovered genome-wide)
+    const otherSnps = target.autoDiscovered
+      ? (target.commonSnps || [])
+      : (target.commonSnps || []).filter(
+        s => !(s.start <= target.targetEnd && s.end >= target.targetStart)
+      );
     const ampSnps = otherSnps.filter(s => s.end >= ampStart && s.start <= ampEnd);
     const priSnps = otherSnps.filter(
       s => (s.end >= fGs && s.start <= fGe) || (s.end >= rGs && s.start <= rGe)
@@ -7244,6 +8131,299 @@ function simulateInsilicoPcr(fwdRaw, revRaw, probeRaw, target, opts, tFn) {
   };
 }
 
+/* ============================================================================
+ * 5F. TARGET-FREE GENOME-WIDE IN-SILICO PCR DISCOVERY (GGGenome + UCSC BLAT)
+ * ========================================================================== */
+function parseGggHits(data, defaultLen = 20) {
+  if (!data || (data.error && data.error !== "none") || !Array.isArray(data.results)) return [];
+  const hits = [];
+  for (const r of data.results) {
+    const chrom = normalizeChrom(r.name || r.docname || r.chrom);
+    if (!chrom) continue;
+    const start = Number(r.position ?? r.pos ?? r.start);
+    if (!Number.isFinite(start) || start < 1) continue;
+    const len = Number(r.length) || defaultLen;
+    const end = Number(r.position_end ?? r.end ?? (start + len - 1));
+    const strand = r.strand === "-" ? "-" : "+";
+    const mismatches = Number(r.edit_distance ?? r.mis ?? r.mismatches ?? 0);
+    hits.push({ chrom, strand, start: Math.min(start, end), end: Math.max(start, end), mismatches, score: len - mismatches });
+  }
+  return hits;
+}
+
+function parseUcscBlatPsl(data) {
+  if (!data || !Array.isArray(data.blat) || !data.blat.length) return {};
+  const fields = Array.isArray(data.fields) ? data.fields : [];
+  const idxOf = (name, def) => {
+    const i = fields.indexOf(name);
+    return i >= 0 ? i : def;
+  };
+  const iMat = idxOf("matches", 0);
+  const iMis = idxOf("misMatches", 1);
+  const iStr = idxOf("strand", 8);
+  const iQName = idxOf("qName", 9);
+  const iQSize = idxOf("qSize", 10);
+  const iTName = idxOf("tName", 13);
+  const iTStart = idxOf("tStart", 15);
+  const iTEnd = idxOf("tEnd", 16);
+
+  const byQuery = {};
+  for (const row of data.blat) {
+    if (!Array.isArray(row)) continue;
+    const chrom = normalizeChrom(row[iTName]);
+    if (!chrom) continue;
+    const matches = Number(row[iMat]) || 0;
+    const mis = Number(row[iMis]) || 0;
+    const qSize = Number(row[iQSize]) || (matches + mis);
+    if (matches < 15) continue;
+    const start = Number(row[iTStart]) + 1; // PSL tStart is 0-based
+    const end = Number(row[iTEnd]);
+    const strand = String(row[iStr] || "+").startsWith("-") ? "-" : "+";
+    const qName = String(row[iQName] || "Q");
+    const unaligned = Math.max(0, qSize - matches - mis);
+    const mismatches = mis + unaligned;
+    if (!byQuery[qName]) byQuery[qName] = [];
+    byQuery[qName].push({ chrom, strand, start, end, matches, mismatches, score: matches - mis });
+  }
+  for (const k of Object.keys(byQuery)) {
+    byQuery[k].sort((a, b) => b.score - a.score || a.mismatches - b.mismatches);
+  }
+  return byQuery;
+}
+
+function pairGenomeWideHits(fwdHits, revHits, opts = {}) {
+  const minProd = opts.minProd || 35;
+  const maxProd = opts.maxProd || 4000;
+  const maxLoci = opts.maxLoci || 5;
+  const anchorFlank = opts.anchorFlank || 2200;
+
+  const paired = [];
+  const tryPair = (leftArr, rightArr) => {
+    for (const l of leftArr) {
+      if (l.strand !== "+") continue;
+      for (const r of rightArr) {
+        if (r.strand !== "-" || r.chrom !== l.chrom) continue;
+        if (r.end <= l.start + 25) continue;
+        const estProdSize = r.end - l.start + 1;
+        if (estProdSize < minProd || estProdSize > maxProd) continue;
+        paired.push({
+          chrom: l.chrom,
+          start: l.start,
+          end: r.end,
+          estProdSize,
+          totalMm: (l.mismatches || 0) + (r.mismatches || 0),
+          mode: "paired"
+        });
+      }
+    }
+  };
+
+  tryPair(fwdHits, revHits);
+  tryPair(revHits, fwdHits);
+  paired.sort((a, b) => a.totalMm - b.totalMm || a.estProdSize - b.estProdSize);
+
+  const dedup = [];
+  for (const cand of paired) {
+    if (dedup.some(x => x.chrom === cand.chrom && Math.abs(x.start - cand.start) < 25 && Math.abs(x.end - cand.end) < 25)) continue;
+    dedup.push(cand);
+    if (dedup.length >= maxLoci) break;
+  }
+  if (dedup.length) return dedup;
+
+  // Single-anchor rescue: when one primer is <20 nt (missed by BLAT) or mismatched, search flanking DNA of the top hits of whichever oligo matched
+  const anchors = [...fwdHits, ...revHits].sort((a, b) => (b.score || 0) - (a.score || 0) || (a.mismatches || 0) - (b.mismatches || 0));
+  for (const h of anchors) {
+    if (dedup.some(x => x.chrom === h.chrom && h.start >= x.start && h.end <= x.end)) continue;
+    dedup.push({
+      chrom: h.chrom,
+      start: Math.max(1, h.start - anchorFlank),
+      end: h.end + anchorFlank,
+      estProdSize: null,
+      totalMm: h.mismatches || 0,
+      mode: "anchor"
+    });
+    if (dedup.length >= maxLoci) break;
+  }
+  return dedup;
+}
+
+async function searchGggPrimer(seq, asm, maxMm) {
+  const db = ucscGenome(asm);
+  const k = Math.min(Math.max(0, maxMm), 2);
+  const trySeq = async (q) => {
+    if (q.length < 15) return { ok: false, hits: [] };
+    const url = `https://gggenome.dbcls.jp/${db}/${k}/nogap/${encodeURIComponent(q)}.json`;
+    const data = await fetchJson(url, 6500);
+    if (!data) return { ok: false, hits: [] };
+    return { ok: true, hits: parseGggHits(data, q.length) };
+  };
+  let r = await trySeq(seq);
+  if (r.ok && !r.hits.length && seq.length >= 26) {
+    const core = await trySeq(seq.slice(-20));
+    if (core.ok && core.hits.length) r = core;
+  }
+  return r;
+}
+
+async function searchUcscBlatPrimers(fwdSeq, revSeq, probeSeq, asm) {
+  const db = ucscGenome(asm);
+  const fastaLines = [];
+  if (fwdSeq.length >= 18) fastaLines.push(">F", fwdSeq);
+  if (fwdSeq.length >= 26) fastaLines.push(">F3p", fwdSeq.slice(-20));
+  if (revSeq.length >= 18) fastaLines.push(">R", revSeq);
+  if (revSeq.length >= 26) fastaLines.push(">R3p", revSeq.slice(-20));
+  if (probeSeq && probeSeq.length >= 20) fastaLines.push(">P", probeSeq);
+  if (!fastaLines.length) return { ok: false, fwdHits: [], revHits: [], probeHits: [] };
+
+  const url = `https://genome.ucsc.edu/cgi-bin/hgBlat?userSeq=${encodeURIComponent(fastaLines.join("\n"))}&type=DNA&db=${db}&output=json`;
+  const data = await fetchJson(url, 15000);
+  if (!data || !Array.isArray(data.blat)) return { ok: false, fwdHits: [], revHits: [], probeHits: [] };
+  const byQ = parseUcscBlatPsl(data);
+  const fwdHits = [...(byQ.F || []), ...(byQ.F3p || [])];
+  const revHits = [...(byQ.R || []), ...(byQ.R3p || [])];
+  const probeHits = byQ.P || [];
+  return { ok: true, fwdHits, revHits, probeHits };
+}
+
+async function discoverAmpliconsGenomeWide(fwdRaw, revRaw, probeRaw, asm, opts, tFn) {
+  const fwdSeq = cleanOligoInput(fwdRaw);
+  const revSeq = cleanOligoInput(revRaw);
+  const probeSeq = cleanOligoInput(probeRaw);
+  if (!isValidOligo(fwdSeq) || !isValidOligo(revSeq)) {
+    return { error: tFn("insilicoErrNeedPrimers"), warnings: [], products: [] };
+  }
+
+  const baseQc = simulateInsilicoPcr(fwdRaw, revRaw, probeRaw, null, opts, tFn);
+  if (opts.bisulfite) {
+    return {
+      ...baseQc,
+      warnings: [tFn("insilicoAutoBisNote")],
+      error: null
+    };
+  }
+
+  const maxMm = opts.maxMm ?? 1;
+  const maxProd = Math.min(10000, Math.max(500, opts.flankBp || 2000));
+  let candidateLoci = [];
+  let engineName = null;
+  let anyApiResponded = false;
+
+  // Tier 1: GGGenome (fast, supports short 15-19 nt primers + exact/mismatch search)
+  const [gggF, gggR] = await Promise.all([
+    searchGggPrimer(fwdSeq, asm, maxMm),
+    searchGggPrimer(revSeq, asm, maxMm)
+  ]);
+  if (gggF.ok || gggR.ok) {
+    anyApiResponded = true;
+    candidateLoci = pairGenomeWideHits(gggF.hits, gggR.hits, { maxProd, maxLoci: 5, anchorFlank: maxProd });
+    if (candidateLoci.length) engineName = "GGGenome";
+  }
+
+  // Tier 2: UCSC BLAT JSON fallback (IGV.js browser-CORS endpoint, single request + single-anchor rescue)
+  if (!candidateLoci.length) {
+    const blat = await searchUcscBlatPrimers(fwdSeq, revSeq, probeSeq, asm);
+    if (blat.ok) {
+      anyApiResponded = true;
+      candidateLoci = pairGenomeWideHits(
+        blat.fwdHits,
+        blat.revHits.length ? blat.revHits : blat.probeHits,
+        { maxProd, maxLoci: 5, anchorFlank: maxProd }
+      );
+      if (!candidateLoci.length && blat.probeHits.length) {
+        candidateLoci = pairGenomeWideHits(blat.probeHits, [], { maxProd, maxLoci: 3, anchorFlank: maxProd });
+      }
+      if (candidateLoci.length) engineName = "UCSC BLAT";
+    }
+  }
+
+  if (!candidateLoci.length) {
+    return {
+      ...baseQc,
+      warnings: [anyApiResponded ? tFn("insilicoAutoNoHit", { asm }) : tFn("insilicoAutoApiUnavailable")],
+      error: null
+    };
+  }
+
+  // Verify each discovered genomic locus with exact reference DNA + Ensembl genes/exons + common SNPs
+  const confirmed = [];
+  const seenProdKey = new Set();
+  for (const loc of candidateLoci) {
+    const pad = loc.mode === "paired" ? 250 : 0;
+    const tStart = Math.max(1, loc.start - pad);
+    const tEnd = loc.end + pad;
+    try {
+      const [{ seq: templateSeq, source: seqSource }, commonSnps, exonInfo] = await Promise.all([
+        fetchGenomicSequence(asm, loc.chrom, tStart, tEnd),
+        fetchCommonSnps(asm, loc.chrom, tStart, tEnd),
+        fetchExonsAndGene(asm, loc.chrom, tStart, tEnd, null)
+      ]);
+      const templateEnd = tStart + templateSeq.length - 1;
+      const locusTarget = {
+        query: `${loc.chrom}:${loc.start}-${loc.end}`,
+        parsed: { fmt: "genomic_region", chrom: loc.chrom, start: loc.start, end: loc.end },
+        assembly: asm,
+        chrom: loc.chrom,
+        targetStart: loc.start,
+        targetEnd: loc.end,
+        templateStart: tStart,
+        templateEnd,
+        templateSeq,
+        refAllele: null, altAllele: null,
+        geneSymbol: exonInfo.gene || null,
+        transcriptId: null, consequence: null,
+        displayLabel: exonInfo.gene ? `${exonInfo.gene} (${loc.chrom})` : `${loc.chrom}:${loc.start.toLocaleString()}`,
+        resolutionSource: `Genome-wide (${engineName}) / Seq: ${seqSource}`,
+        autoDiscovered: true,
+        discoveryEngine: engineName,
+        commonSnps,
+        exons: exonInfo.exons,
+        warnings: []
+      };
+
+      const sim = simulateInsilicoPcr(fwdRaw, revRaw, probeRaw, locusTarget, opts, tFn);
+      for (const p of sim.products || []) {
+        const key = `${loc.chrom}:${p.ampStart}-${p.ampEnd}`;
+        if (seenProdKey.has(key)) continue;
+        seenProdKey.add(key);
+        const refinedTarget = {
+          ...locusTarget,
+          targetStart: p.ampStart,
+          targetEnd: p.ampEnd,
+          displayLabel: locusTarget.geneSymbol
+            ? `${locusTarget.geneSymbol} (${loc.chrom}:${p.ampStart.toLocaleString()}-${p.ampEnd.toLocaleString()})`
+            : `${loc.chrom}:${p.ampStart.toLocaleString()}-${p.ampEnd.toLocaleString()}`
+        };
+        confirmed.push({ ...p, target: refinedTarget, coversTarget: true });
+      }
+    } catch {
+      // Skip locus if sequence fetch failed
+    }
+  }
+
+  if (!confirmed.length) {
+    return {
+      ...baseQc,
+      warnings: [tFn("insilicoAutoNoHit", { asm })],
+      error: null
+    };
+  }
+
+  confirmed.sort((a, b) => (a.fwdMm + a.revMm) - (b.fwdMm + b.revMm) || a.productSize - b.productSize);
+  confirmed.forEach((p, i) => { p.rank = i + 1; });
+
+  return {
+    target: confirmed[0].target,
+    opts,
+    bisCtx: null,
+    oligoSummary: baseQc.oligoSummary,
+    products: confirmed,
+    autoDiscovered: true,
+    discoveryEngine: engineName,
+    warnings: [],
+    error: null
+  };
+}
+
 // Export core symbols when loaded in Node.js for automated testing
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
@@ -7252,13 +8432,15 @@ if (typeof module !== "undefined" && module.exports) {
     calcDimerTm, calcHairpinTm, designSangerPrimers,
     renderAmpliconSvg, formatAnnotatedAmplicon, buildOligoOrderCsv,
     findCpGSites, detectCpGIslands, bisulfiteConvert,
-    designBspPrimers, designMspPrimers, designMsHrmPrimers, renderMethylationSvg,
-    formatBisulfiteAlignment, buildMethylationOrderCsv,
+    designBspPrimers, designMspPrimers, designMsHrmPrimers,
+    designMsHrmUnlabeledProbe, designMethyLightAssay,
+    renderMethylationSvg, formatBisulfiteAlignment, buildMethylationOrderCsv,
     estimateMgbBonus, calcEffectiveProbeTm, designSnpProbeAssay, designDpcrCnvAssay,
     renderProbeAssaySvg, formatProbeAlignment, buildProbeOrderCsv,
     calcAmpliconTm, analyzeMeltDomains, classifySnpMeltClass,
     renderMeltCurveSvg, computeAltSubstitutionTms, designHrmPrimers,
-    cleanOligoInput, findOligoBindingsOnTemplate, simulateInsilicoPcr
+    cleanOligoInput, findOligoBindingsOnTemplate, simulateInsilicoPcr,
+    parseGggHits, parseUcscBlatPsl, pairGenomeWideHits
   };
 }
 
@@ -7304,6 +8486,9 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     rawSelectedRank: 0,
     methAssay: "bsp",
     methStrand: "+",
+    mlMode: "m_only",
+    mlChem: "mgb",
+    mlDye: "FAM/VIC",
     methResult: null,
     methError: null,
     methSelectedRank: 0,
@@ -7329,6 +8514,11 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
   };
 
   const INSILICO_EXAMPLES = [
+    {
+      label: "TP53 Primers Only (Auto Genome Search)",
+      fwd: "TAGGGCACCACCACACTATG", rev: "TTTCTTTGCTGCCGTCTTCC", probe: "",
+      target: "", bis: false, chem: "mgb"
+    },
     {
       label: "TP53:c.524G>A (Sanger)",
       fwd: "TAGGGCACCACCACACTATG", rev: "TTTCTTTGCTGCCGTCTTCC", probe: "",
@@ -7536,7 +8726,7 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
           </div>
           <div class="caption" style="margin-bottom:0;">
             ${pi.len} nt ｜ GC: ${pi.gc}% (C:${pi.cCnt} / G:${pi.gCnt}) ｜ 5' base: ${pi.seq[0]} ｜ Hairpin: ${pi.hairpinTm}°C ｜ Het F/P: ${pi.hetFP}°C · R/P: ${pi.hetRP}°C
-            ${pb?.bound ? ` ｜ ${escapeHtml(t("insilicoBindingLbl"))}: ${escapeHtml(target.chrom)}:${pb.start.toLocaleString()}-${pb.end.toLocaleString()}` : ""}
+            ${pb?.bound ? ` ｜ ${escapeHtml(t("insilicoBindingLbl"))}: ${escapeHtml((prod?.target || target).chrom)}:${pb.start.toLocaleString()}-${pb.end.toLocaleString()}` : ""}
           </div>
         </div>`;
       }
@@ -7569,21 +8759,32 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
 
     const idx = Math.min(state.isSelectedIdx, products.length - 1);
     const prod = products[idx];
+    const pTarget = prod.target || target;
+
+    if (res.autoDiscovered) {
+      html += `<div class="alert alert-info">🔎 ${escapeHtml(t("insilicoAutoBanner", { engine: res.discoveryEngine || "Genome", asm: pTarget.assembly, n: products.length }))}</div>`;
+    }
 
     // KPI Summary Card
-    const ampCoord = `${target.chrom}:${prod.ampStart.toLocaleString()}-${prod.ampEnd.toLocaleString()}`;
+    const ampCoord = `${pTarget.chrom}:${prod.ampStart.toLocaleString()}-${prod.ampEnd.toLocaleString()}`;
     const tmHeadline = prod.bisulfite
       ? `0% ${prod.tmUnmeth.toFixed(1)}°C → 100% ${prod.tmMeth.toFixed(1)}°C`
       : `${prod.wtTm.toFixed(2)} °C`;
-    const covHeadline = prod.coversTarget
-      ? `${t("insilicoCovered")} (+${prod.distFwdToTarget} / +${prod.distTargetToRev} bp)`
-      : t("insilicoNotCovered");
+    const covLabel = pTarget.autoDiscovered ? t("insilicoAutoCardLocus") : t("insilicoCardTargetCov");
+    const covHeadline = pTarget.autoDiscovered
+      ? (pTarget.geneSymbol || pTarget.chrom)
+      : (prod.coversTarget
+        ? `${t("insilicoCovered")} (+${prod.distFwdToTarget} / +${prod.distTargetToRev} bp)`
+        : t("insilicoNotCovered"));
+    const covSub = pTarget.autoDiscovered
+      ? `${pTarget.assembly} · ${res.discoveryEngine || "Auto"}`
+      : `${pTarget.displayLabel || pTarget.query.slice(0, 28)} (${pTarget.assembly})`;
 
     html += `<div class="card">
       <div class="kpi-grid">
         <div><div class="kpi-label">${escapeHtml(t("insilicoCardProduct"))}</div><div class="kpi-val">${prod.productSize} bp</div><div class="kpi-sub">${escapeHtml(ampCoord)} (GC ${prod.ampliconGc}%)</div></div>
         <div><div class="kpi-label">${escapeHtml(t("insilicoCardTm"))}</div><div class="kpi-val">${escapeHtml(tmHeadline)}</div><div class="kpi-sub">${escapeHtml(t("insilicoRecTa"))}: ${os.recTa}°C · ΔTm ${os.tmDiff}°C</div></div>
-        <div><div class="kpi-label">${escapeHtml(t("insilicoCardTargetCov"))}</div><div class="kpi-val">${escapeHtml(covHeadline)}</div><div class="kpi-sub">${escapeHtml(target.displayLabel || target.query.slice(0, 28))} (${escapeHtml(target.assembly)})</div></div>
+        <div><div class="kpi-label">${escapeHtml(covLabel)}</div><div class="kpi-val">${escapeHtml(covHeadline)}</div><div class="kpi-sub">${escapeHtml(covSub)}</div></div>
         <div><div class="kpi-label">${escapeHtml(t("insilicoCardDomain"))}</div><div class="kpi-val">${escapeHtml(prod.domain.singleDomain ? t("hrmSingleDomain") : t("hrmMultiDomain"))}</div><div class="kpi-sub">GC span ${prod.domain.gcSpread}% · SNPs: ${prod.overlappingSnps.length}${prod.bisulfite ? ` · ${prod.ampliconCpgCount} CpGs` : ""}</div></div>
       </div>
     </div>`;
@@ -7591,16 +8792,18 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     if (products.length > 1) {
       html += `<h3 style="margin:10px 0 4px;">${escapeHtml(t("insilicoProductsHeading"))} (${products.length})</h3>`;
       html += `<div class="table-wrap"><table><thead><tr>
-        <th>#</th><th>${escapeHtml(t("colQC"))}</th><th>${escapeHtml(t("colProd"))}</th><th>${escapeHtml(t("coordCard"))}</th>
+        <th>#</th><th>${escapeHtml(t("colQC"))}</th><th>${escapeHtml(t("colGene"))}</th><th>${escapeHtml(t("colProd"))}</th><th>${escapeHtml(t("coordCard"))}</th>
         <th>GC%</th><th>Amplicon Tm</th><th>MM (F/R)</th>
       </tr></thead><tbody>`;
       products.forEach((p, i) => {
+        const pt = p.target || target;
         const cls = p.qcStatus === "PASS" ? "badge-pass" : "badge-warn";
         html += `<tr class="selectable ${i === idx ? "selected" : ""}" data-is-idx="${i}">
           <td><strong>#${p.rank}</strong></td>
           <td><span class="badge ${cls}">${p.qcStatus}</span></td>
+          <td>${escapeHtml(pt.geneSymbol || "—")}</td>
           <td>${p.productSize} bp</td>
-          <td class="mono">${escapeHtml(target.chrom)}:${p.ampStart.toLocaleString()}-${p.ampEnd.toLocaleString()}</td>
+          <td class="mono">${escapeHtml(pt.chrom)}:${p.ampStart.toLocaleString()}-${p.ampEnd.toLocaleString()}</td>
           <td>${p.ampliconGc}%</td>
           <td>${p.wtTm.toFixed(2)} °C</td>
           <td>${p.fwdMm} / ${p.revMm}</td>
@@ -7614,13 +8817,14 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     html += renderOligoCards(prod);
 
     // Action row
-    const prodUrls = buildExternalUrls(target, prod);
+    const prodUrls = buildExternalUrls(pTarget, prod);
     html += `<div class="action-row">`;
-    if (target.assembly !== "Custom") {
+    if (pTarget.assembly !== "Custom") {
       html += `
         <a class="btn btn-sm" href="${prodUrls.ispcr}" target="_blank" rel="noopener">🔬 ${escapeHtml(t("btnUcscPcr"))}</a>
         <a class="btn btn-sm" href="${prodUrls.blast}" target="_blank" rel="noopener">🔍 ${escapeHtml(t("btnPrimerBlast"))}</a>
         <a class="btn btn-sm" href="${prodUrls.ucsc}" target="_blank" rel="noopener">🌐 ${escapeHtml(t("btnUcscBrowser"))}</a>
+        <a class="btn btn-sm" href="${prodUrls.ensembl}" target="_blank" rel="noopener">🧬 ${escapeHtml(t("btnEnsembl"))}</a>
       `;
     }
     html += `<button type="button" class="btn btn-sm btn-primary" id="dlIsFastaBtn">⬇️ ${escapeHtml(t("btnFastaDl"))}</button>`;
@@ -7692,7 +8896,7 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     let mapSvg = "";
     let seqMap = "";
     if (prod.bisulfite && res.bisCtx) {
-      const methResMock = { target, ctx: res.bisCtx, assay: "mshrm" };
+      const methResMock = { target: pTarget, ctx: res.bisCtx, assay: "mshrm" };
       mapSvg = renderMethylationSvg(methResMock, prod, dict);
       seqMap = formatBisulfiteAlignment(methResMock, prod);
     } else if (prod.probeBinding?.bound && os.probeInfo) {
@@ -7705,11 +8909,11 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
         refProbeSeq: os.probeInfo.seq, altProbeSeq: null,
         refProbeTm: { effTm: os.probeInfo.effTm, dnaTm: os.probeInfo.dnaTm }
       };
-      mapSvg = renderProbeAssaySvg(target, assayMock, dict);
-      seqMap = formatProbeAlignment(target, assayMock);
+      mapSvg = renderProbeAssaySvg(pTarget, assayMock, dict);
+      seqMap = formatProbeAlignment(pTarget, assayMock);
     } else {
-      mapSvg = renderAmpliconSvg(target, prod, dict);
-      seqMap = formatAnnotatedAmplicon(target, prod);
+      mapSvg = renderAmpliconSvg(pTarget, prod, dict);
+      seqMap = formatAnnotatedAmplicon(pTarget, prod);
     }
 
     let snpTabHtml = `<div class="caption">${escapeHtml(t("noSnpsMsg"))}</div>`;
@@ -7783,8 +8987,8 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     const dlBtn = document.getElementById("dlIsFastaBtn");
     if (dlBtn) {
       dlBtn.addEventListener("click", () => {
-        const safe = (target.displayLabel || "insilico").replace(/[^A-Za-z0-9._-]+/g, "_");
-        const fasta = `>${target.displayLabel || "amplicon"} ${target.chrom}:${prod.ampStart}-${prod.ampEnd} (${prod.productSize}bp, Tm=${prod.wtTm}C)\n${prod.ampliconSeq}\n`;
+        const safe = (pTarget.displayLabel || "insilico").replace(/[^A-Za-z0-9._-]+/g, "_");
+        const fasta = `>${pTarget.displayLabel || "amplicon"} ${pTarget.chrom}:${prod.ampStart}-${prod.ampEnd} (${prod.productSize}bp, Tm=${prod.wtTm}C)\n${prod.ampliconSeq}\n`;
         triggerDownload(`primerlite_insilico_${safe}.fasta`, fasta, "text/plain;charset=utf-8");
       });
     }
@@ -8357,8 +9561,8 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
 
   function readMethConfig() {
     const baseCfg = readConfig();
-    const prodMin = Number(document.getElementById("methProdMin").value) || (state.methAssay === "bsp" ? 150 : 100);
-    const prodMax = Number(document.getElementById("methProdMax").value) || (state.methAssay === "bsp" ? 380 : 250);
+    const prodMin = Number(document.getElementById("methProdMin").value) || (state.methAssay === "bsp" ? 150 : state.methAssay === "methylight" ? 65 : 100);
+    const prodMax = Number(document.getElementById("methProdMax").value) || (state.methAssay === "bsp" ? 380 : state.methAssay === "methylight" ? 135 : 250);
     const prodOpt = Number(document.getElementById("methProdOpt").value) || Math.round((prodMin + prodMax) / 2);
     const lenMin = Number(document.getElementById("methLenMin").value) || 22;
     const lenMax = Number(document.getElementById("methLenMax").value) || 30;
@@ -8376,6 +9580,14 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
       bspMaxPrimerCpg: Number(document.getElementById("methBspMaxCpg").value) || 0,
       mspMinPrimerCpg: Number(document.getElementById("methMspMinCpg").value) || 1,
       mshrmCpgMode: document.getElementById("mshrmCpgMode").value || "classic",
+      mshrmUnlabeledProbe: document.getElementById("mshrmUnlabeledProbe").checked,
+      mlMode: state.mlMode,
+      mlChem: state.mlChem,
+      mlDye: state.mlDye,
+      mlProbeTmMin: Number(document.getElementById("mlProbeTmMin").value) || 66.0,
+      mlProbeTmMax: Number(document.getElementById("mlProbeTmMax").value) || 73.5,
+      mlMinDeltaTm: Number(document.getElementById("mlMinDeltaTm").value) || 6.0,
+      mlProbeMinCpg: Number(document.getElementById("mlProbeMinCpg").value) || 2,
       numReturn: baseCfg.numReturn,
       maskCommonSnps: baseCfg.maskCommonSnps,
       addM13Tails: baseCfg.addM13Tails,
@@ -8423,7 +9635,7 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
         <div><div class="kpi-label">${escapeHtml(t("targetCard"))}</div><div class="kpi-val">${escapeHtml(target.displayLabel || target.query.slice(0, 32))}</div></div>
         <div><div class="kpi-label">${escapeHtml(t("coordCard"))}</div><div class="kpi-val">${escapeHtml(coordText)}</div><div class="kpi-sub">${escapeHtml(target.assembly)}</div></div>
         <div><div class="kpi-label">${escapeHtml(t("methCardCpg"))}</div><div class="kpi-val">${escapeHtml(t("methCpgCount", { n: ctx.cpgSitesWork0.length, isl: ctx.islands.length }))}</div><div class="kpi-sub">${escapeHtml(target.geneSymbol || "—")}</div></div>
-        <div><div class="kpi-label">${escapeHtml(t("methCardAssay"))}</div><div class="kpi-val">${assay === "bsp" ? "BSP (Sanger)" : assay === "mshrm" ? "MS-HRM" : "MSP (M + U)"}</div><div class="kpi-sub">${ctx.strand === "+" ? escapeHtml(t("methStrandTop")) : escapeHtml(t("methStrandBottom"))}</div></div>
+        <div><div class="kpi-label">${escapeHtml(t("methCardAssay"))}</div><div class="kpi-val">${assay === "bsp" ? "BSP (Sanger)" : assay === "mshrm" ? (result.cfg.mshrmUnlabeledProbe ? "MS-HRM + Probe" : "MS-HRM") : assay === "methylight" ? (result.cfg.mlMode === "dual_dpcr" ? "MethyLight (dPCR M+U)" : "MethyLight (qPCR)") : "MSP (M + U)"}</div><div class="kpi-sub">${ctx.strand === "+" ? escapeHtml(t("methStrandTop")) : escapeHtml(t("methStrandBottom"))}</div></div>
       </div>
       <div class="caption" style="margin-top:10px;margin-bottom:0;">
         ${escapeHtml(t("sourceCaption"))}: ${escapeHtml(target.resolutionSource)} ｜
@@ -8450,6 +9662,7 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
         <th>${escapeHtml(t("colRank"))}</th><th>${escapeHtml(t("colQC"))}</th><th>${escapeHtml(t("colProd"))}</th>
         <th>${escapeHtml(t("methColAmpCpg"))}</th>
         ${assay === "mshrm" ? `<th>${escapeHtml(t("mshrmColTm0"))}</th><th>${escapeHtml(t("mshrmColTm100"))}</th><th>${escapeHtml(t("mshrmColDelta"))}</th>` : ""}
+        ${assay === "mshrm" && result.cfg.mshrmUnlabeledProbe ? `<th>${escapeHtml(t("mshrmProbeDelta"))}</th>` : ""}
         <th>${escapeHtml(t("colFSeq"))}</th><th>${escapeHtml(t("colRSeq"))}</th>
         <th>${escapeHtml(t("colFTm"))}</th><th>${escapeHtml(t("colRTm"))}</th><th>${escapeHtml(t("colDTm"))}</th>
         <th>${escapeHtml(t("methColFNonCpg"))}</th><th>${escapeHtml(t("methColRNonCpg"))}</th><th>${escapeHtml(t("methColPriCpg"))}</th>
@@ -8462,6 +9675,7 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
           <td>${p.productSize}</td>
           <td><strong>${p.ampliconCpgCount}</strong></td>
           ${assay === "mshrm" ? `<td>${p.tmUnmeth.toFixed(1)} °C</td><td>${p.tmMeth.toFixed(1)} °C</td><td><strong>+${p.deltaTmMeth.toFixed(2)} °C</strong></td>` : ""}
+          ${assay === "mshrm" && result.cfg.mshrmUnlabeledProbe ? `<td>${p.unlabeledProbe ? `<strong>+${p.unlabeledProbe.deltaTm.toFixed(1)} °C</strong>` : "—"}</td>` : ""}
           <td class="mono">${escapeHtml(includeM13 && assay === "bsp" ? p.fwdOrderSeq : p.fwdSeq)}</td>
           <td class="mono">${escapeHtml(includeM13 && assay === "bsp" ? p.revOrderSeq : p.revSeq)}</td>
           <td>${p.fwdTm.toFixed(1)} °C</td>
@@ -8470,6 +9684,34 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
           <td>${p.fwdNonCpgC}</td>
           <td>${p.revNonCpgC}</td>
           <td>${p.fwdCpgCnt} / ${p.revCpgCnt}</td>
+        </tr>`;
+      });
+      html += `</tbody></table></div>`;
+    } else if (assay === "methylight") {
+      html += `<h3 style="margin:12px 0 4px;">${escapeHtml(t("mlHeading"))}</h3>`;
+      html += `<div class="caption">${escapeHtml(t("pairsHint"))}</div>`;
+      html += `<div class="table-wrap"><table><thead><tr>
+        <th>${escapeHtml(t("colRank"))}</th><th>${escapeHtml(t("colQC"))}</th><th>${escapeHtml(t("colProd"))}</th>
+        <th>${escapeHtml(t("mlColProbeCpg"))}</th>
+        <th>${escapeHtml(t("mlColMProbe"))}</th>
+        ${item.uProbeSeq ? `<th>${escapeHtml(t("mlColUProbe"))}</th>` : ""}
+        <th>${escapeHtml(t("probeColPTm"))}</th><th>${escapeHtml(t("probeColPriTm"))}</th><th>${escapeHtml(t("probeColPMinusP"))}</th>
+        <th>${escapeHtml(t("colFSeq"))}</th><th>${escapeHtml(t("colRSeq"))}</th>
+      </tr></thead><tbody>`;
+      result.pairs.forEach((p, i) => {
+        const cls = p.qcStatus === "PASS" ? "badge-pass" : "badge-warn";
+        html += `<tr class="selectable ${i === idx ? "selected" : ""}" data-meth-idx="${i}">
+          <td><strong>#${p.rank}</strong></td>
+          <td><span class="badge ${cls}">${p.qcStatus}</span></td>
+          <td>${p.productSize}</td>
+          <td><strong>${p.probeCpgCnt}</strong></td>
+          <td class="mono">${escapeHtml(p.mProbeSeq)}</td>
+          ${item.uProbeSeq ? `<td class="mono">${escapeHtml(p.uProbeSeq || "—")}</td>` : ""}
+          <td>${p.mProbeTm.effTm.toFixed(1)} °C${p.uProbeTm ? ` / ${p.uProbeTm.effTm.toFixed(1)} °C` : ""}</td>
+          <td>${p.fwdTm.toFixed(1)} / ${p.revTm.toFixed(1)} °C</td>
+          <td><strong>+${p.probeMinusPriTm.toFixed(1)} °C</strong></td>
+          <td class="mono">${escapeHtml(p.fwdSeq)}</td>
+          <td class="mono">${escapeHtml(p.revSeq)}</td>
         </tr>`;
       });
       html += `</tbody></table></div>`;
@@ -8504,9 +9746,12 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     const qcBadge = item.qcStatus === "PASS"
       ? `<span class="badge badge-pass">✓ QC PASS</span>`
       : `<span class="badge badge-warn">⚠ QC WARN</span>`;
+    const mlCfdnaBadge = assay === "methylight" && item.productSize <= 100
+      ? ` <span class="badge badge-bsp">✓ ${escapeHtml(t("dpcrReadyBadge"))}</span>`
+      : "";
     html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px;">
       <h3 style="margin:0;">${escapeHtml(t("detailHeading", { rank: item.rank }))}</h3>
-      ${qcBadge}
+      <div>${mlCfdnaBadge} ${qcBadge}</div>
     </div>`;
     for (const fl of item.qcFlags) html += `<div class="alert alert-warn">ℹ️ ${escapeHtml(fl)}</div>`;
 
@@ -8516,10 +9761,74 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
         ${renderMethPrimerCard(`${pfx} Forward (5' → 3')`, "primer-title-fwd", assay === "bsp" ? item.fwdOrderSeq : item.fwdSeq, item.fwdSeq, item.fwdLen, item.fwdTm, item.fwdGc, item.fwdNonCpgC, item.fwdCpgCnt, null, `${target.chrom}:${item.fwdStart.toLocaleString()}-${item.fwdEnd.toLocaleString()}`, item.fwdHairpinTm, item.fwdHomodimerTm, includeM13 && assay === "bsp", "m13FwdNote")}
         ${renderMethPrimerCard(`${pfx} Reverse (5' → 3')`, "primer-title-rev", assay === "bsp" ? item.revOrderSeq : item.revSeq, item.revSeq, item.revLen, item.revTm, item.revGc, item.revNonCpgC, item.revCpgCnt, null, `${target.chrom}:${item.revStart.toLocaleString()}-${item.revEnd.toLocaleString()}`, item.revHairpinTm, item.revHomodimerTm, includeM13 && assay === "bsp", "m13RevNote")}
       </div>`;
+      if (assay === "mshrm" && item.unlabeledProbe) {
+        const up = item.unlabeledProbe;
+        html += `<div class="card" style="margin-top:10px;margin-bottom:0;border-left:4px solid #d97706;">
+          <div><span class="badge badge-warn">3'-C3</span> <strong>${escapeHtml(t("mshrmProbeTitle"))}</strong> <span class="caption">(${up.strand} strand · ${up.cpgCount} CpGs · ${up.mismatchType} mismatch)</span></div>
+          <div class="seq-box">
+            <span>${escapeHtml(up.seq)}<span style="color:var(--text-muted);">-3'C3</span></span>
+            <button type="button" class="btn btn-sm copy-btn" data-copy="${escapeHtml(up.seq)}">${escapeHtml(t("copyBtn"))}</button>
+          </div>
+          <div class="mini-metrics">
+            <div><div class="ml">${escapeHtml(t("mshrmProbeTmMeth"))}</div><div class="mv">${up.tmMeth.toFixed(1)} °C</div></div>
+            <div><div class="ml">${escapeHtml(t("mshrmProbeTmUnmeth"))}</div><div class="mv">${up.tmUnmeth.toFixed(1)} °C</div></div>
+            <div><div class="ml">${escapeHtml(t("mshrmProbeDelta"))}</div><div class="mv">+${up.deltaTm.toFixed(1)} °C</div></div>
+          </div>
+          <div class="caption" style="margin-bottom:0;">
+            ${escapeHtml(t("mshrmProbeAsym"))}: <strong>${escapeHtml(up.asymRatio)}</strong> ｜
+            ${escapeHtml(t("coordLbl"))}: ${escapeHtml(target.chrom)}:${up.genomicStart.toLocaleString()}-${up.genomicEnd.toLocaleString()} (${up.len} nt, GC ${up.gc}%) ｜ Hairpin: ${up.hpTm}°C
+          </div>
+        </div>`;
+      }
       html += `<div class="caption">
         ${escapeHtml(t("colProd"))}: <strong>${item.productSize} bp</strong> ｜
         ${escapeHtml(t("methColAmpCpg"))}: <strong>${item.ampliconCpgCount}</strong> ｜
         ${assay === "mshrm" ? `0% Tm: <strong>${item.tmUnmeth.toFixed(1)}°C</strong> ｜ 100% Tm: <strong>${item.tmMeth.toFixed(1)}°C</strong> ｜ ΔTm: <strong>+${item.deltaTmMeth.toFixed(2)}°C</strong> ｜ ` : ""}
+        Primer ΔTm: <strong>${item.tmDiff.toFixed(2)} °C</strong> ｜
+        Heterodimer Tm: <strong>${item.heterodimerTm} °C</strong>
+      </div>`;
+    } else if (assay === "methylight") {
+      html += `<div class="primer-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div><span class="badge badge-m">5'-${escapeHtml(item.mDye)}</span> <strong>${escapeHtml(t("mlMProbeCard"))}</strong> <span class="caption">(3'-${escapeHtml(item.quencher)}, ${item.probeStrand})</span></div>
+          <div class="seq-box">
+            <span>${escapeHtml(item.mProbeSeq)}</span>
+            <button type="button" class="btn btn-sm copy-btn" data-copy="${escapeHtml(item.mProbeSeq)}">${escapeHtml(t("copyBtn"))}</button>
+          </div>
+          <div class="mini-metrics">
+            <div><div class="ml">${escapeHtml(t("probeEffTmLbl"))}</div><div class="mv">${item.mProbeTm.effTm.toFixed(1)} °C</div></div>
+            <div><div class="ml">${escapeHtml(t("probeDnaTmLbl"))}</div><div class="mv">${item.mProbeTm.dnaTm.toFixed(1)} °C</div></div>
+            <div><div class="ml">${escapeHtml(t("mlColProbeCpg"))}</div><div class="mv">${item.probeCpgCnt} (${item.mProbeSeq.length} nt)</div></div>
+          </div>
+          <div class="caption" style="margin-bottom:0;">
+            ${escapeHtml(t("coordLbl"))}: ${escapeHtml(target.chrom)}:${item.probeStart.toLocaleString()}-${item.probeEnd.toLocaleString()} ｜ GC: ${item.probeGc}% ｜ Non-CpG C: ${item.probeNonCpgC} ｜ Hairpin: ${item.probeHairpinTm}°C
+          </div>
+        </div>`;
+      if (item.uProbeSeq) {
+        html += `<div class="card" style="margin-bottom:0;">
+          <div><span class="badge badge-u">5'-${escapeHtml(item.uDye)}</span> <strong>${escapeHtml(t("mlUProbeCard"))}</strong> <span class="caption">(3'-${escapeHtml(item.quencher)}, ${item.probeStrand})</span></div>
+          <div class="seq-box">
+            <span>${escapeHtml(item.uProbeSeq)}</span>
+            <button type="button" class="btn btn-sm copy-btn" data-copy="${escapeHtml(item.uProbeSeq)}">${escapeHtml(t("copyBtn"))}</button>
+          </div>
+          <div class="mini-metrics">
+            <div><div class="ml">${escapeHtml(t("probeEffTmLbl"))}</div><div class="mv">${item.uProbeTm.effTm.toFixed(1)} °C</div></div>
+            <div><div class="ml">${escapeHtml(t("probeDnaTmLbl"))}</div><div class="mv">${item.uProbeTm.dnaTm.toFixed(1)} °C</div></div>
+            <div><div class="ml">${escapeHtml(t("mlColProbeCpg"))}</div><div class="mv">${item.probeCpgCnt} (${item.uProbeSeq.length} nt)</div></div>
+          </div>
+          <div class="caption" style="margin-bottom:0;">
+            ${escapeHtml(t("coordLbl"))}: ${escapeHtml(target.chrom)}:${item.uProbeStart.toLocaleString()}-${item.uProbeEnd.toLocaleString()} ｜ GC: ${item.uProbeGc}% ｜ ΔTm(Probe−Primer): +${item.probeMinusPriTm.toFixed(1)} °C
+          </div>
+        </div>`;
+      }
+      html += `</div>`;
+      html += `<div class="primer-grid" style="margin-top:10px;">
+        ${renderMethPrimerCard("MethyLight Forward (5' → 3')", "primer-title-fwd", item.fwdSeq, item.fwdSeq, item.fwdLen, item.fwdTm, item.fwdGc, item.fwdNonCpgC, item.fwdCpgCnt, null, `${target.chrom}:${item.fwdStart.toLocaleString()}-${item.fwdEnd.toLocaleString()}`, item.fwdHairpinTm, item.fwdHomodimerTm, false, "m13FwdNote")}
+        ${renderMethPrimerCard("MethyLight Reverse (5' → 3')", "primer-title-rev", item.revSeq, item.revSeq, item.revLen, item.revTm, item.revGc, item.revNonCpgC, item.revCpgCnt, null, `${target.chrom}:${item.revStart.toLocaleString()}-${item.revEnd.toLocaleString()}`, item.revHairpinTm, item.revHomodimerTm, false, "m13RevNote")}
+      </div>`;
+      html += `<div class="caption">
+        ${escapeHtml(t("colProd"))}: <strong>${item.productSize} bp</strong> ｜
+        ΔTm (Probe−Primer): <strong>+${item.probeMinusPriTm.toFixed(1)} °C</strong> ｜
         Primer ΔTm: <strong>${item.tmDiff.toFixed(2)} °C</strong> ｜
         Heterodimer Tm: <strong>${item.heterodimerTm} °C</strong>
       </div>`;
@@ -8538,7 +9847,7 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     }
 
     // Export & browser buttons
-    const refPair = (assay === "bsp" || assay === "mshrm") ? item : item.mPair;
+    const refPair = (assay === "bsp" || assay === "mshrm" || assay === "methylight") ? item : item.mPair;
     html += `<div class="action-row">`;
     if (target.assembly !== "Custom") {
       const db = target.assembly === "GRCh37" ? "hg19" : "hg38";
@@ -8573,10 +9882,33 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
         `</div>`;
     }
 
+    const up = item.unlabeledProbe;
     const msMeltSvg = assay === "mshrm" ? renderMeltCurveSvg([
-      { label: `0% Unmethylated (${item.tmUnmeth.toFixed(1)}°C)`, color: "#0969da", tm: item.tmUnmeth },
-      { label: `50% Mix`, color: "#8250df", tm: item.tmUnmeth, tm2: item.tmMeth, isMix50: true, dashed: true },
-      { label: `100% Methylated (${item.tmMeth.toFixed(1)}°C)`, color: "#cf222e", tm: item.tmMeth }
+      {
+        label: up
+          ? `0% Unmeth (Probe ${up.tmUnmeth.toFixed(1)}°C / Amp ${item.tmUnmeth.toFixed(1)}°C)`
+          : `0% Unmethylated (${item.tmUnmeth.toFixed(1)}°C)`,
+        color: "#0969da",
+        tm: item.tmUnmeth,
+        ...(up ? { probeTm: up.tmUnmeth } : {})
+      },
+      {
+        label: `50% Mix`,
+        color: "#8250df",
+        tm: item.tmUnmeth,
+        tm2: item.tmMeth,
+        isMix50: true,
+        dashed: true,
+        ...(up ? { probeTm: up.tmUnmeth, probeTm2: up.tmMeth } : {})
+      },
+      {
+        label: up
+          ? `100% Meth (Probe ${up.tmMeth.toFixed(1)}°C / Amp ${item.tmMeth.toFixed(1)}°C)`
+          : `100% Methylated (${item.tmMeth.toFixed(1)}°C)`,
+        color: "#cf222e",
+        tm: item.tmMeth,
+        ...(up ? { probeTm: up.tmMeth } : {})
+      }
     ]) : "";
 
     html += `
@@ -8586,7 +9918,7 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
         <button type="button" data-tab="malign">${escapeHtml(t("methTabAlign"))}</button>
         <button type="button" data-tab="mcpg">${escapeHtml(t("methTabCpg"))} (${item.ampliconCpgCount})</button>
       </div>
-      ${assay === "mshrm" ? `<div class="tab-panel" data-panel="mmelt"><div class="svg-container">${msMeltSvg}</div><div class="caption">${escapeHtml(t("mshrmMeltCaption"))}</div></div>` : ""}
+      ${assay === "mshrm" ? `<div class="tab-panel" data-panel="mmelt"><div class="svg-container">${msMeltSvg}</div><div class="caption">${escapeHtml(t(up ? "mshrmMeltProbeCaption" : "mshrmMeltCaption"))}</div></div>` : ""}
       <div class="tab-panel ${assay === "mshrm" ? "hidden" : ""}" data-panel="mmap">
         <div class="svg-container">${svgHtml}</div>
         <div class="caption">${escapeHtml(t("methMapCaption"))}</div>
@@ -9088,24 +10420,30 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     const btn = document.getElementById("isSubmitBtn");
     btn.disabled = true;
     btn.textContent = t("insilicoSimulating");
-    document.getElementById("insilicoOutput").innerHTML = `<div class="alert alert-info">⏳ ${escapeHtml(t("insilicoSimulating"))}</div>`;
+    const waitMsg = targetQ
+      ? t("insilicoSimulating")
+      : t("insilicoSearchingGenome", { asm: state.assembly });
+    document.getElementById("insilicoOutput").innerHTML = `<div class="alert alert-info">⏳ ${escapeHtml(waitMsg)}</div>`;
 
     try {
       const flankBp = Number(document.getElementById("isFlankBp").value) || 2000;
       const maxMm = Number(document.getElementById("isMaxMm").value) ?? 1;
       const bisulfite = document.getElementById("isBisulfite").checked;
-      let target = null;
+      const opts = {
+        probeChem: state.isProbeChem,
+        maxMm,
+        flankBp,
+        bisulfite,
+        bisStrand: state.isBisStrand
+      };
       if (targetQ) {
         const parsed = parseSingleInput(targetQ);
         const effFlank = parsed.fmt === "raw_sequence" ? 0 : flankBp;
-        target = await resolveTarget(parsed, state.assembly, effFlank, state.spdiMode, t);
+        const target = await resolveTarget(parsed, state.assembly, effFlank, state.spdiMode, t);
+        state.isResult = simulateInsilicoPcr(fwdRaw, revRaw, probeRaw, target, opts, t);
+      } else {
+        state.isResult = await discoverAmpliconsGenomeWide(fwdRaw, revRaw, probeRaw, state.assembly, opts, t);
       }
-      state.isResult = simulateInsilicoPcr(fwdRaw, revRaw, probeRaw, target, {
-        probeChem: state.isProbeChem,
-        maxMm,
-        bisulfite,
-        bisStrand: state.isBisStrand
-      }, t);
       state.isError = null;
       state.isSelectedIdx = 0;
     } catch (err) {
@@ -9257,14 +10595,20 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
     state.methAssay = val;
     document.getElementById("methBspCpgWrap").classList.toggle("hidden", val !== "bsp");
     document.getElementById("methMspCpgWrap").classList.toggle("hidden", val !== "msp");
-    document.getElementById("methMsHrmModeWrap").classList.toggle("hidden", val !== "mshrm");
-    // Auto-tune default product/primer bounds when switching between BSP, MSP, and MS-HRM
+    document.getElementById("mshrmOptionsBar").classList.toggle("hidden", val !== "mshrm");
+    document.getElementById("mlOptionsBar").classList.toggle("hidden", val !== "methylight");
+    for (const id of ["mlTmMinWrap", "mlTmMaxWrap", "mlDeltaWrap", "mlCpgWrap"]) {
+      document.getElementById(id).classList.toggle("hidden", val !== "methylight");
+    }
+    // Auto-tune default product/primer bounds when switching between BSP, MSP, MS-HRM, and MethyLight
     if (val === "bsp") {
       document.getElementById("methProdMin").value = 150;
       document.getElementById("methProdOpt").value = 250;
       document.getElementById("methProdMax").value = 380;
       document.getElementById("methLenMin").value = 22;
       document.getElementById("methLenMax").value = 30;
+      document.getElementById("methTmMin").value = 53;
+      document.getElementById("methTmMax").value = 62;
       document.getElementById("methMinNonCpg").value = 4;
     } else if (val === "mshrm") {
       document.getElementById("methProdMin").value = 70;
@@ -9272,6 +10616,17 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
       document.getElementById("methProdMax").value = 140;
       document.getElementById("methLenMin").value = 18;
       document.getElementById("methLenMax").value = 26;
+      document.getElementById("methTmMin").value = 53;
+      document.getElementById("methTmMax").value = 62;
+      document.getElementById("methMinNonCpg").value = 3;
+    } else if (val === "methylight") {
+      document.getElementById("methProdMin").value = 65;
+      document.getElementById("methProdOpt").value = 95;
+      document.getElementById("methProdMax").value = 135;
+      document.getElementById("methLenMin").value = 18;
+      document.getElementById("methLenMax").value = 28;
+      document.getElementById("methTmMin").value = 55;
+      document.getElementById("methTmMax").value = 62;
       document.getElementById("methMinNonCpg").value = 3;
     } else {
       document.getElementById("methProdMin").value = 100;
@@ -9279,11 +10634,27 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
       document.getElementById("methProdMax").value = 250;
       document.getElementById("methLenMin").value = 20;
       document.getElementById("methLenMax").value = 28;
+      document.getElementById("methTmMin").value = 53;
+      document.getElementById("methTmMax").value = 62;
       document.getElementById("methMinNonCpg").value = 3;
     }
   });
 
   bindSegmented("methStrandSeg", val => { state.methStrand = val; });
+  bindSegmented("mlModeSeg", val => {
+    state.mlMode = val;
+    if (val === "dual_dpcr") {
+      document.getElementById("methProdMin").value = 60;
+      document.getElementById("methProdOpt").value = 85;
+      document.getElementById("methProdMax").value = 115;
+    } else {
+      document.getElementById("methProdMin").value = 65;
+      document.getElementById("methProdOpt").value = 95;
+      document.getElementById("methProdMax").value = 135;
+    }
+  });
+  bindSegmented("mlChemSeg", val => { state.mlChem = val; });
+  bindSegmented("mlDyeSeg", val => { state.mlDye = val; });
 
   // Methylation example pills
   const methPillsEl = document.getElementById("methExamplePills");
@@ -9323,7 +10694,9 @@ GCCCAGGCCCTCCCTCCCCGCCCGCCCAGCCCCTCCCTCCCCGCCTGCCCAGGCCCTCCCCGCCGCCCCCAGCCCCGCCC
         ? designBspPrimers(target, mCfg, t)
         : mCfg.assay === "mshrm"
           ? designMsHrmPrimers(target, mCfg, t)
-          : designMspPrimers(target, mCfg, t);
+          : mCfg.assay === "methylight"
+            ? designMethyLightAssay(target, mCfg, t)
+            : designMspPrimers(target, mCfg, t);
       state.methError = null;
       state.methSelectedRank = 0;
     } catch (err) {

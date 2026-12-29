@@ -40,10 +40,10 @@
 | **Sanger シーケンス** | **単一ターゲット設計** | 変異中心アンプリコン設計、波形開始直後ノイズ回避（3'安全距離設定）、共通SNP回避（MAF ≥ 1%）、M13シーケンス用タグ付加に対応。 |
 | **Sanger シーケンス** | **一括バッチ設計** | 複数行テキストまたは `.vcf` / `.csv` / `.tsv` ファイルを一括処理し、そのまま発注できるオリゴ注文CSVを出力。 |
 | **Sanger シーケンス** | **DNA / FASTA (オフライン)** | 外部APIを一切使わず完全オフラインで設計可能。`[G/A]` や `[TARGET]` のように角括弧でターゲット位置を指定できます。 |
-| **専門アッセイ設計** | **メチル化 (BSP / MSP / MS-HRM)** | CpGアイランド自動検出（Gardiner-Garden & Frommer 1987）、Top(`+`)/Bottom(`−`)鎖変換、縮重塩基(`Y`/`R`)対応BSP、M+U同時設計MSP、MS-HRM（Wojdacz & Dobrovic 2007）および 0%/10%/50%/100% 予測融解曲線に対応。 |
+| **専門アッセイ設計** | **メチル化 (BSP / MSP / MS-HRM / MethyLight)** | CpGアイランド自動検出（Gardiner-Garden & Frommer 1987）、Top(`+`)/Bottom(`−`)鎖変換、縮重塩基(`Y`/`R`)対応BSP、M+U同時設計MSP、**3'-C3非標識プローブ（非対称PCR）併用オプション付きMS-HRM**（Wojdacz & Dobrovic 2007）、および **MethyLight**（M特異的qPCR / M+UデュアルプローブdPCR TaqMan・MGB）に対応。 |
 | **専門アッセイ設計** | **HRM 変異解析** | 超短鎖アンプリコン（55–125 bp）、単一融解ドメイン評価、産物全体での共通SNP回避、SNP融解クラス（Class 1–4）判定、WT / Het / MUT 予測融解曲線（`F(T)` / `-dF/dT`）に加え、**同一位置の別塩基置換（全3種）の曲線同時重ね表示**に対応。 |
 | **専門アッセイ設計** | **プローブ / dPCR** | TaqMan MGB / BHQ / TAMRA プローブ（`FAM/VIC`・`FAM/HEX`）、5'末端G回避、`C ≥ G` 鎖自動選択、`Probe Tm > Primer Tm`、cfDNA/FFPE向け超短鎖dPCR希少変異検出（≤100 bp）、dPCR CNV/絶対定量、レイン低減QCに対応。 |
-| **既存オリゴ検証** | **インシリコPCR / 検証** | 手持ちの Forward / Reverse プライマー配列（＋任意プローブ）と対象位置・変異・遺伝子・FASTAを入力し、増幅領域・産物長・Tm・推奨Ta・5'テール（M13等）・ミスマッチ・SNP重複・予測融解曲線（HRM / MS-HRM）を推定。 |
+| **既存オリゴ検証** | **インシリコPCR / 検証** | 手持ちの Forward / Reverse プライマー配列（＋任意プローブ）を入力するだけで、**対象未入力でも全ゲノム（`GRCh38`/`GRCh37`）から増幅領域・該当遺伝子を自動探索**（GGGenome / UCSC BLAT）。変異・座標・FASTA指定時の産物長・Tm・推奨Ta・5'テール（M13等）・ミスマッチ・SNP重複・予測融解曲線（HRM / MS-HRM）推定にも対応。 |
 
 ---
 
