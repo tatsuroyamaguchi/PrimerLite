@@ -79,16 +79,6 @@ Clicca su **📖 Formati (13)** nella barra superiore dell'app per aprire questa
 
 ---
 
-## Pubblicazione su GitHub Pages
-
-1. Carica il repository su GitHub (es. `https://github.com/tatsuroyamaguchi/PrimerLite`).
-2. Vai su **Settings → Pages**.
-3. In **Source** seleziona **Deploy from a branch**, ramo **`main`** e cartella **`/ (root)`**, quindi clicca **Save**.
-4. Dopo circa 1 minuto `index.html` reindirizzerà automaticamente a `PrimerLite.html` su:
-   `https://tatsuroyamaguchi.github.io/PrimerLite/`
-
----
-
 ## Test automatizzati locali (Opzionale)
 
 È inclusa una suite di test Node.js (Node.js ≥ 18, senza dipendenze npm):

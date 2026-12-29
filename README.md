@@ -79,16 +79,6 @@ Click **📖 Input formats (13)** in the top bar inside the app at any time to v
 
 ---
 
-## Publishing on GitHub Pages
-
-1. Push this repository to GitHub (e.g., `https://github.com/tatsuroyamaguchi/PrimerLite`).
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select **`main`** and **`/ (root)`**, and click **Save**.
-4. Wait ~1 minute; `index.html` automatically redirects visitors to `PrimerLite.html` at:
-   `https://tatsuroyamaguchi.github.io/PrimerLite/`
-
----
-
 ## Local Automated Tests (Optional)
 
 A lightweight Node.js test suite is included for developers verifying engine changes (no npm install required; requires Node.js ≥ 18):

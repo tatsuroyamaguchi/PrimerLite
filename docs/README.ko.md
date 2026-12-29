@@ -80,16 +80,6 @@
 
 ---
 
-## GitHub Pages 배포 방법
-
-1. 저장소를 GitHub에 푸시합니다 (예: `https://github.com/tatsuroyamaguchi/PrimerLite`).
-2. 저장소의 **Settings → Pages**로 이동합니다.
-3. **Source**에서 **Deploy from a branch**를 선택하고, 브랜치를 **`main`**, 폴더를 **`/ (root)`**로 지정한 뒤 **Save**를 클릭합니다.
-4. 약 1분 후 `index.html`이 자동으로 `PrimerLite.html`로 리디렉션됩니다:
-   `https://tatsuroyamaguchi.github.io/PrimerLite/`
-
----
-
 ## 로컬 자동 테스트 (선택 사항)
 
 개발자를 위한 Node.js 테스트 스위트가 포함되어 있습니다 (Node.js ≥ 18, npm 설치 불필요):

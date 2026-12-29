@@ -78,16 +78,6 @@
 
 ---
 
-## GitHub Pages での公開手順
-
-1. リポジトリを GitHub にプッシュします（例: `https://github.com/tatsuroyamaguchi/PrimerLite`）。
-2. リポジトリの **Settings → Pages** を開きます。
-3. **Source** で **Deploy from a branch** を選び、Branch を **`main`**、フォルダを **`/ (root)`** にして **Save** をクリックします。
-4. 約1分後、`index.html` が自動的に `PrimerLite.html` へリダイレクトされ、以下のURLで公開されます：
-   `https://tatsuroyamaguchi.github.io/PrimerLite/`
-
----
-
 ## ローカル自動テスト（開発者向け）
 
 コードを修正した際の動作確認用に Node.js（v18以上）で動く自動テストを同梱しています（追加インストール不要）：

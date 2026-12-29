@@ -80,16 +80,6 @@
 
 ---
 
-## 发布到 GitHub Pages
-
-1. 将仓库推送至 GitHub（例如 `https://github.com/tatsuroyamaguchi/PrimerLite`）。
-2. 进入仓库 **Settings → Pages**。
-3. 在 **Source** 选择 **Deploy from a branch**，分支选 **`main`**，目录选 **`/ (root)`**，点击 **Save**。
-4. 等待约 1 分钟，`index.html` 会自动跳转至 `PrimerLite.html`：
-   `https://tatsuroyamaguchi.github.io/PrimerLite/`
-
----
-
 ## 本地自动化测试（可选）
 
 仓库附带零依赖 Node.js 测试脚本（需要 Node.js ≥ 18）：

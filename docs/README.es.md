@@ -79,16 +79,6 @@ Pulse **📖 Formatos (13)** en la barra superior de la aplicación para consult
 
 ---
 
-## Publicación en GitHub Pages
-
-1. Suba el repositorio a GitHub (p. ej., `https://github.com/tatsuroyamaguchi/PrimerLite`).
-2. Abra **Settings → Pages**.
-3. En **Source**, seleccione **Deploy from a branch**, rama **`main`** y carpeta **`/ (root)`**, y pulse **Save**.
-4. En ~1 minuto, `index.html` redirigirá automáticamente a `PrimerLite.html` en:
-   `https://tatsuroyamaguchi.github.io/PrimerLite/`
-
----
-
 ## Pruebas automatizadas locales (Opcional)
 
 Incluye una suite de pruebas en Node.js (Node.js ≥ 18, sin dependencias npm):

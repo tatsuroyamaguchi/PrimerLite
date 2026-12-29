@@ -79,16 +79,6 @@ Kein Server, kein Python, keine Installation erforderlich.
 
 ---
 
-## Bereitstellung über GitHub Pages
-
-1. Pushen Sie das Repository nach GitHub (z. B. `https://github.com/tatsuroyamaguchi/PrimerLite`).
-2. Öffnen Sie **Settings → Pages**.
-3. Wählen Sie unter **Source** die Option **Deploy from a branch**, Branch **`main`** und Ordner **`/ (root)`**, und klicken Sie auf **Save**.
-4. Nach ca. 1 Minute leitet `index.html` automatisch auf `PrimerLite.html` weiter:
-   `https://tatsuroyamaguchi.github.io/PrimerLite/`
-
----
-
 ## Lokale automatisierte Tests (Optional)
 
 Für Entwickler steht eine Node.js-Testsuite (Node.js ≥ 18, ohne npm-Installation) bereit:
